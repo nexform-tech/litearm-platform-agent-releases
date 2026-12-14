@@ -17,8 +17,8 @@ ADB 平台是主操作界面；本地控制台用于主机侧配置、状态查�
 
 | 资产 | wheelhouse | 安装时依赖 | 适用场景 |
 | --- | --- | --- | --- |
-| `litearm-platform-agent-<版本>-online.tar.gz` | 无 | 系统 Python 3.11–3.13，以及访问配置的 Python 包索引（默认 PyPI） | 机器人主机可以访问包索引。 |
-| `litearm-platform-agent-<版本>-linux-x86_64-py311-offline-full.tar.gz` | 完整（`inference` + `vision`） | 不需要网络，也不需要系统 Python；包内自带 Python 3.11 | 现场隔离，且需要远程推理和相机预览。 |
+| `litearm-platform-agent-<版本>-online.tar.gz` | 无 | 系统 Python 3.11–3.13，以及访问配置的 Python 包索引（默认 PyPI） | 机器人主机已有 Python 3.11–3.13，并且可以访问包索引。 |
+| `litearm-platform-agent-<版本>-linux-x86_64-py311-offline-full.tar.gz` | 完整（`inference` + `vision`） | 不需要网络，也不需要系统 Python；包内自带 Python 3.11 | 机器人主机没有 Python 3.11–3.13、无法访问包索引，或现场不能联网。 |
 | `SHA256SUMS` | — | — | 校验该版本的所有资产。 |
 
 离线 wheelhouse 只适用于一个 Python 版本。`offline-full` 包内自带 CPython

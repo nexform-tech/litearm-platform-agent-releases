@@ -19,8 +19,8 @@ Each release provides:
 
 | Asset | Wheelhouse | Install requires | Use when |
 | --- | --- | --- | --- |
-| `litearm-platform-agent-<version>-online.tar.gz` | None | System Python 3.11-3.13 and network access to the configured Python package index (PyPI by default) | The robot host can reach the package index. |
-| `litearm-platform-agent-<version>-linux-x86_64-py311-offline-full.tar.gz` | Full (`inference` + `vision`) | No network and no system Python; the bundle includes Python 3.11 | The site is isolated and needs remote inference and camera preview. |
+| `litearm-platform-agent-<version>-online.tar.gz` | None | System Python 3.11-3.13 and network access to the configured Python package index (PyPI by default) | The host has Python 3.11-3.13 and can reach the package index. |
+| `litearm-platform-agent-<version>-linux-x86_64-py311-offline-full.tar.gz` | Full (`inference` + `vision`) | No network and no system Python; the bundle includes Python 3.11 | The host lacks Python 3.11-3.13, the package index is unreachable, or the site has no network. |
 | `SHA256SUMS` | — | — | Verifies every asset in the release. |
 
 The offline wheelhouse is built for one Python version. The portable

@@ -5,6 +5,16 @@ This guide installs the headless agent as a systemd service on an Ubuntu
 platform over MQTT, and optionally serves a loopback-only local UI and
 LAN-reachable camera preview.
 
+## Choose an installation path
+
+| Host condition | Bundle |
+| --- | --- |
+| Python 3.11-3.13 is installed, and the host can reach the configured Python package index (PyPI or an internal mirror) | `online` |
+| Python 3.11-3.13 is not available, or the host cannot reach the package index, or the site has no network | `offline-full` |
+
+The `offline-full` bundle includes Python 3.11 and every dependency. Use the
+matching command in [Install](#install).
+
 ## Install layout
 
 | Path | Purpose |
@@ -30,8 +40,11 @@ directory plus the fixed state directory.
 - A release bundle containing:
   - the agent wheel (`litearm_platform_agent-*.whl`), normally in `dist/`;
   - `config.example.yaml`, `deploy/litearm-agent.service` and `scripts/`;
-  - optionally, the pinned LiteArm SDK wheels `litearm_python-1.4.2-*` and
-    `litegrip_python-1.3.1-*` in `wheelhouse/`, recommended for offline hosts.
+  - `wheelhouse/` for an offline install, with the pinned LiteArm SDK wheels
+    `litearm_python-1.4.2-*` and `litegrip_python-1.3.1-*` plus every
+    dependency;
+  - `runtime/python/` in the portable `offline-full` bundle; it provides
+    Python 3.11 and removes the system-Python requirement.
 - Root or `sudo` on the robot host.
 - Network reachability to the MQTT broker. A first online install also needs
   access to the configured Python package index (PyPI by default) unless
@@ -46,12 +59,13 @@ A typical bundle layout:
 ```text
 litearm-platform-agent-<version>/
 ├── dist/litearm_platform_agent-<version>-py3-none-any.whl
-├── wheelhouse/                    # optional; required for offline installs
+├── wheelhouse/                    # offline installs
 │   ├── litearm_python-1.4.2-py3-none-any.whl
 │   ├── litegrip_python-1.3.1-py3-none-any.whl
 │   ├── paho_mqtt-*.whl, pyyaml-*.whl, pyserial-*.whl, ...
 │   └── numpy-*.whl, msgpack-*.whl, requests-*.whl, aiohttp-*.whl,
 │       aiortc-*.whl, av-*.whl, opencv_python_headless-*.whl, ...
+├── runtime/python/                # offline-full only; bundled Python 3.11
 ├── config.example.yaml
 ├── deploy/litearm-agent.service
 ├── deploy/README.md
@@ -60,19 +74,24 @@ litearm-platform-agent-<version>/
 
 ## Install
 
-```bash
-# From the extracted bundle or repository checkout (online):
-sudo ./scripts/install.sh
+Use the bundle selected in [Choose an installation path](#choose-an-installation-path).
 
-# Explicit wheel and SDK wheelhouse:
-sudo ./scripts/install.sh \
-  dist/litearm_platform_agent-0.3.0-py3-none-any.whl \
-  --wheelhouse ./wheelhouse
+Online:
+
+```bash
+sudo ./scripts/install.sh
+```
+
+Offline-full:
+
+```bash
+sudo env PIP_NO_INDEX=1 ./scripts/install.sh --wheelhouse ./wheelhouse
 ```
 
 The wheel defaults to the newest `litearm_platform_agent-*.whl` in `dist/`,
-next to `scripts/install.sh`, or in the bundle root. The SDK wheelhouse is
-auto-detected from `scripts/wheelhouse`, the bundle's `wheelhouse/`,
+next to `scripts/install.sh`, or in the bundle root. Pass an explicit wheel as
+the first argument when the bundle contains more than one. The SDK wheelhouse
+is auto-detected from `scripts/wheelhouse`, the bundle's `wheelhouse/`,
 `$LITEARM_WHEELHOUSE`, or the agent wheel's own directory.
 
 The installer prefers SDK wheels from the wheelhouse. When the SDK is not
