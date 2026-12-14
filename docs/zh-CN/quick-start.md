@@ -51,7 +51,7 @@ sudo env PIP_NO_INDEX=1 ./scripts/install.sh --wheelhouse ./wheelhouse
 如果 wheel 不在默认位置，把路径作为第一个参数传入：
 
 ```bash
-sudo ./scripts/install.sh dist/litearm_platform_agent-0.3.0-py3-none-any.whl --wheelhouse ./wheelhouse
+sudo ./scripts/install.sh dist/litearm_platform_agent-0.3.1-py3-none-any.whl --wheelhouse ./wheelhouse
 ```
 
 安装脚本会：
