@@ -128,6 +128,10 @@ mirrored in this repository:
 - [Operations (Chinese)](docs/zh-CN/operations.md)
 - [Troubleshooting (Chinese)](docs/zh-CN/troubleshooting.md)
 
+## 文档
+
+中文文档入口：[部署与运维文档](docs/index.zh-CN.md)。
+
 ## License
 
 Proprietary and confidential. See [LICENSE](LICENSE); access does not grant a
