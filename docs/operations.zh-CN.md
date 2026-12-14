@@ -92,7 +92,7 @@ sudo -u litearm /opt/litearm-agent/venv/bin/litearm-agent \
 然后执行：
 
 ```bash
-sudo ./scripts/install.sh /path/to/litearm_platform_agent-0.3.2-py3-none-any.whl \
+sudo ./scripts/install.sh /path/to/litearm_platform_agent-0.3.3-py3-none-any.whl \
   --wheelhouse ./wheelhouse
 ```
 

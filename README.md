@@ -45,7 +45,7 @@ Set `VERSION` to the release version, then download both the variant and the
 checksums:
 
 ```bash
-VERSION=0.3.2
+VERSION=0.3.3
 BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
 curl -fLO "${BASE}/litearm-platform-agent-${VERSION}-online.tar.gz"
 curl -fLO "${BASE}/SHA256SUMS"

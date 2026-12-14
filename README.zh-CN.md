@@ -41,7 +41,7 @@ LiteArm 平台是主操作界面；本地控制台用于主机侧配置、状态
 把 `VERSION` 设为 Release 页面显示的版本，下载安装包和校验文件：
 
 ```bash
-VERSION=0.3.2
+VERSION=0.3.3
 BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
 curl -fLO "${BASE}/litearm-platform-agent-${VERSION}-online.tar.gz"
 curl -fLO "${BASE}/SHA256SUMS"

@@ -67,7 +67,7 @@ If the wheel is not in the default location, pass its path as the first
 argument:
 
 ```bash
-sudo ./scripts/install.sh dist/litearm_platform_agent-0.3.2-py3-none-any.whl --wheelhouse ./wheelhouse
+sudo ./scripts/install.sh dist/litearm_platform_agent-0.3.3-py3-none-any.whl --wheelhouse ./wheelhouse
 ```
 
 The installer creates the service account and `/var/lib/litearm-agent`,

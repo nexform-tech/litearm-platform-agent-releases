@@ -96,7 +96,7 @@ The installer is the supported upgrade path. Prepare the new wheel and the
 matching `wheelhouse/`, back up the configuration, then run:
 
 ```bash
-sudo ./scripts/install.sh /path/to/litearm_platform_agent-0.3.2-py3-none-any.whl \
+sudo ./scripts/install.sh /path/to/litearm_platform_agent-0.3.3-py3-none-any.whl \
   --wheelhouse ./wheelhouse
 ```
 
