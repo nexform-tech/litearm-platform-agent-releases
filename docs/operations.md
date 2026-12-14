@@ -43,9 +43,9 @@ start again.
 
 Keep `agent.state_dir` under `/var/lib/litearm-agent` by default. The unit
 lists only `/etc/litearm-agent` and `/var/lib/litearm-agent` in
-`ReadWritePaths`; if you must put the state directory elsewhere, make sure the
-service account can write to it and add the matching `ReadWritePaths` entry,
-or log and state writes may fail.
+`ReadWritePaths`; if you must put the state directory elsewhere, confirm that
+the service account can write to it and add the matching `ReadWritePaths`
+entry; otherwise log and state writes may fail.
 
 ## 2. Logs
 
@@ -151,10 +151,9 @@ sudo journalctl -u litearm-agent -n 80 --no-pager
 /opt/litearm-agent/venv/bin/litearm-agent --version
 ```
 
-To roll back, keep the previous wheel and run the installer with the old
-wheel. The installer does not keep an automatic rollback version;
-configuration validation at startup protects compatibility, so a backup
-before the upgrade matters.
+To roll back, keep the previous wheel and run the installer with it. The
+installer does not keep an automatic rollback version; configuration
+validation at startup protects compatibility, so back up before upgrading.
 
 **Do not** use `pip install -U` directly on `/opt/litearm-agent/venv`. It
 bypasses unit rendering, SDK wheel installation, and configuration

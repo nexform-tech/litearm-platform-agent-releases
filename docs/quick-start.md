@@ -1,11 +1,10 @@
 English | [简体中文](quick-start.zh-CN.md)
 
-This guide is for field personnel who deploy the Agent on a robot host for the
-first time. After you complete the steps in order, the arm comes online as an
-ADB platform device, and the platform can view status, prepare, and start
-remote inference. For the full installer parameters, see the
-[deployment guide](../deploy/README.md); daily operations and troubleshooting
-are in the [operations manual](operations.md) and
+This guide is for field personnel deploying the Agent on a robot host for the
+first time. After these steps, the arm appears on the ADB platform, where you
+can view status and run remote inference. For installer parameters, see the
+[deployment guide](../deploy/README.md); for daily operations and
+troubleshooting, see the [operations manual](operations.md) and
 [troubleshooting](troubleshooting.md).
 
 The local console is in Chinese. UI labels are shown as they appear, with an
@@ -83,8 +82,8 @@ The installer:
 1. Checks the Python version (the `offline-full` package uses its bundled
    runtime) and creates or reuses `/opt/litearm-agent/venv`.
 2. Installs the `litearm` and `litegrip` SDKs and the Agent wheel with the
-   `inference` and `vision` extras. Remote inference and camera preview work
-   out of the box; add `--core-only` for an arm-only deployment.
+   `inference` and `vision` extras. The default install includes remote
+   inference and camera preview; add `--core-only` for an arm-only deployment.
 3. Creates the service account and `/var/lib/litearm-agent`, and adds the
    account to `dialout` and `video`.
 4. On first install, creates `/etc/litearm-agent/config.yaml` from
@@ -108,12 +107,12 @@ sudo systemctl status litearm-agent --no-pager
 sudo journalctl -u litearm-agent -n 50 --no-pager
 ```
 
-After the first install, the service usually stays `active`: when the arm is
-not connected or the serial port is temporarily unavailable, the Agent runs
-in `offline` state and retries in the background, coming online when the port
-appears; the local console remains available. The device binding and broker
-in the example configuration are placeholders, so the platform connection
-starts only after you complete the configuration in section 4 and restart.
+After the first install, the service stays `active` when the arm is
+disconnected or the serial port is temporarily unavailable. The Agent runs
+`offline`, retries in the background, comes online when the port appears, and
+keeps the local console available. The device binding and broker in the
+example configuration are placeholders, so the platform connection starts
+only after you complete section 4 and restart.
 If a configuration error puts the service in `failed` with
 `start request repeated too quickly`, clear the failed state as described in
 the [operations manual](operations.md) before starting again. For installer
@@ -153,7 +152,7 @@ The page header shows the device binding and three status badges: **MQTT**,
 progress for five items: **设备绑定** (Device binding), **平台连接**
 (Platform connection), **机械臂** (Arm), **相机** (Cameras), and
 **平台推理** (Platform inference). Each item's **去配置** (Configure) link
-jumps to the matching fields. If no camera is installed or inference is not
+opens the matching fields. If no camera is installed or inference is not
 enabled yet, the **相机** or **平台推理** item stays incomplete; this does
 not affect arm control or platform connectivity.
 
@@ -326,10 +325,10 @@ Enter only the base model service URL. The example below deploys a pi05 model;
 `https://model.example/pi05` is a placeholder. Use the actual deployment URL
 and do not append `/act_multi_steps` manually.
 
-**允许远程运动** is the final local switch. It is off by default, and the
-platform's `inference.start` is rejected. Enable it on this page only after
-the workspace is safe, the physical E-stop is within reach, and the model and
-action binding have been verified; the responsible person should make this
+**允许远程运动** is the final local switch. It is off by default; the
+platform's `inference.start` is rejected until it is enabled. Enable it only
+after the workspace is safe, the physical E-stop is within reach, and the
+model and action binding are verified. The responsible person makes this
 decision.
 
 #### 8D binding
@@ -377,8 +376,8 @@ Cloud models may take more than 10 seconds to cold-start. **请求超时** must
 cover the cold start; the platform's `inference.prepare` performs a read-only
 preflight request, which usually warms the model. After warming, a single
 request usually takes less than one second. **动作最大时效** covers the total
-time from observation to execution; do not raise it blindly to wait for a
-cold start.
+time from observation to execution; do not raise it only to cover a cold
+start.
 
 If the model service requires a Bearer Token, put the token in the service
 process environment under the variable named by

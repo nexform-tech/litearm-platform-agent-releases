@@ -2,7 +2,7 @@
 
 # LiteArm Platform Agent：机器人主机部署
 
-本指南介绍如何在 Ubuntu 22.04 及以上的机器人主机上，把无头 Agent 安装为
+本指南介绍如何在 Ubuntu 22.04 及以上的机器人主机上安装无头 Agent，并注册为
 systemd 服务。Agent 通过 USB CDC 独占机械臂，使用 MQTT 接入 ADB 平台，并可选
 提供仅监听回环地址的本地控制台和局域网可达的相机预览。
 
@@ -299,7 +299,7 @@ MQTT、机械臂、推理、控制台和 Agent 的修改需要重启服务。
    sudo ufw allow from 192.168.1.0/24 to any port 8765 proto tcp
    ```
 
-   在操作员电脑上检查可达性（404/405 是正常的 HTTP 响应）：
+   在操作员电脑上检查可达性（404/405 表示服务可达）：
 
    ```bash
    curl -sS -o /dev/null -w '%{http_code}\n' http://192.168.1.50:8765/
@@ -450,10 +450,10 @@ sudo apt install -y python3.12-venv
 - 预览服务器按流使用令牌，但需要局域网可达，供平台浏览器使用。用防火墙限制
   在操作员网段，并优先使用 HTTPS。
 - 本地控制台的急停是软件急停。物理急停必须随手可及。
-- unit 采用务实的加固：`NoNewPrivileges`、`PrivateTmp`、`ProtectSystem=full`、
+- unit 启用以下加固项：`NoNewPrivileges`、`PrivateTmp`、`ProtectSystem=full`、
   `ProtectKernelTunables`、`ProtectKernelModules`、`ProtectControlGroups`、
   `RestrictSUIDSGID`、`UMask=0077`、`LimitNOFILE=65536`，并且只对配置目录
-  和 `/var/lib/litearm-agent` 开放写权限（`ReadWritePaths`）。有意不启用
+  和 `/var/lib/litearm-agent` 开放写权限（`ReadWritePaths`）。未启用
   `ProtectHome` 和 `PrivateDevices`，以保留默认状态路径、串口和相机的可用性。
 - 只有在评审推理安全限位后才设置 `inference.allow_remote_motion: true`；它
   默认为 `false`，启用前 `inference.start` 会被拒绝。
@@ -472,7 +472,7 @@ sudo apt install -y python3.12-venv
 | 远程推理或相机预览不可用 | wheel 以 `--core-only` 安装，或 extras 安装失败；在有索引访问或完整 wheelhouse 的情况下不带 `--core-only` 重新安装 |
 | 升级后配置异常 | 安装脚本从不覆盖配置；与 `config.example.yaml` 对比，运行 `config show` |
 
-出现权限或 Broker 问题时，修复原因后重启：
+出现权限或 Broker 问题时，排除问题后重启服务并查看日志：
 
 ```bash
 sudo systemctl restart litearm-agent

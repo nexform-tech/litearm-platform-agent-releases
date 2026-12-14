@@ -92,7 +92,7 @@ id litearm
 sudo dmesg | tail -40
 ```
 
-Handle:
+Resolution:
 
 1. Confirm that the USB cable is connected and the arm is powered. The device
    node may change after replugging; prefer a stable `/dev/serial/by-id/...`
@@ -139,7 +139,7 @@ v4l2-ctl --list-devices
 v4l2-ctl --list-formats-ext -d /dev/video0
 ```
 
-Handle:
+Resolution:
 
 1. In **配置 → 相机与预览** (Configuration → Cameras and preview), click
    **刷新** (Refresh) next to the **相机** heading, then select the actual
@@ -261,16 +261,16 @@ Cause: the time from observation to action execution exceeded **动作最大时�
 （秒）** (Max action age (s)). A model request may be too slow, the network may
 jitter, or the action chunk execution window may be too long.
 
-Handle:
+Resolution:
 
 1. Confirm that the configuration satisfies `execution steps / frame rate <
    max action age`. If not, the save is rejected; for example, `8 / 10 = 0.8 s
    < 3 s`.
 2. Lower **执行步数** (Execution steps) or raise **帧率** (Frame rate) first
    to shorten one action chunk.
-3. Raise **动作最大时效** only after confirming safety. Do not set it very
-   high to hide network problems; an old action executed later may no longer
-   fit the current scene.
+3. Raise **动作最大时效** only after confirming safety. Do not set it high
+   to hide network problems; a delayed action may no longer fit the current
+   scene.
 4. If the model returns an action chunk shorter than **执行步数**, the error
    is `Inference chunk is shorter than the configured execution window`.
    Lower the execution steps, or make the model return enough rows.
@@ -279,7 +279,7 @@ Handle:
 
 After an action is rejected, the model errors, or MQTT disconnects, the
 session enters **已暂停** (Paused) or **错误** (Error) and does not recover
-automatically. Handle in order:
+automatically. Do the following in order:
 
 1. Rule out mechanical, network, model, or binding problems.
 2. Have the platform run `inference.exit` to return to **空闲** (Idle).
@@ -374,7 +374,7 @@ Check:
    ```
 
    Then open `http://127.0.0.1:8770/` on the operator computer. Opening the
-   robot host's LAN address directly does not work; this is by design.
+   robot host's LAN address directly does not work; this is intentional.
 
 2. Check the local UI address and startup errors in the service log:
 
