@@ -7,7 +7,8 @@
 ### 1.1 主机与权限
 
 - Ubuntu 22.04 或更新版本，x86_64。
-- Python 3.11。安装脚本也接受 3.12 和 3.13；Ubuntu 22.04 默认是 3.10，需要先安装 3.11（脚本会给出 `apt` 命令）。
+- `online` 包需要系统 Python 3.11–3.13；Ubuntu 22.04 默认是 3.10，需要先安装 3.11（安装脚本会给出 `apt` 命令）。
+- `offline-full` 包内置 Python 3.11，不需要安装或升级系统 Python。
 - 安装脚本会创建 `litearm` 服务账号，并把它加入 `dialout`（机械臂串口）和 `video`（相机）组。
 - 机械臂通过 USB CDC 连接，出现为 `/dev/ttyACM*`；相机出现为 `/dev/video*` 或 `/dev/v4l/by-id/*`。
 - 使用 LiteGrip 时，先按夹爪文档配置好 CAN 接口，并确认接口处于 UP 状态。
@@ -44,22 +45,24 @@ cd /path/to/litearm-platform-agent
 sudo ./scripts/install.sh
 
 # 离线安装：wheelhouse/ 必须包含 SDK、inference 和 vision 的全部依赖
-sudo ./scripts/install.sh --wheelhouse ./wheelhouse
+sudo env PIP_NO_INDEX=1 ./scripts/install.sh --wheelhouse ./wheelhouse
 ```
 
 如果 wheel 不在默认位置，把路径作为第一个参数传入：
 
 ```bash
-sudo ./scripts/install.sh dist/litearm_platform_agent-0.2.0-py3-none-any.whl --wheelhouse ./wheelhouse
+sudo ./scripts/install.sh dist/litearm_platform_agent-0.3.0-py3-none-any.whl --wheelhouse ./wheelhouse
 ```
 
 安装脚本会：
 
-1. 检查 Python 版本，创建或复用 `/opt/litearm-agent/venv`。
+1. 检查 Python 版本（`offline-full` 使用包内自带运行时），创建或复用 `/opt/litearm-agent/venv`。
 2. 安装 `litearm`、`litegrip` SDK，以及带 `inference`、`vision` 依赖的 Agent wheel。远程推理和相机预览因此开箱可用；纯机械臂部署可加 `--core-only` 跳过这两组依赖。
 3. 创建服务账号和 `/var/lib/litearm-agent`，把账号加入 `dialout`、`video`。
 4. 首次安装时从 `config.example.yaml` 生成 `/etc/litearm-agent/config.yaml`；已存在的配置永远不会被覆盖。
 5. 安装 `litearm-agent.service`，启用并启动服务。
+
+`offline-full` 包内还包含 `runtime/python/`。安装脚本会把它复制到 `/opt/litearm-agent/python`，并用它创建虚拟环境，因此不需要系统 Python 3.11。
 
 没有 `wheelhouse/` 时，安装脚本会从配置的 pip 源（默认 PyPI）安装固定版本的 SDK 和依赖。离线安装时，`wheelhouse/` 必须同时包含两个 SDK wheel 和 `inference`、`vision` 的全部依赖 wheel；否则脚本会报错，不会留下缺依赖的环境。
 

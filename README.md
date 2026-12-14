@@ -19,20 +19,21 @@ Each release provides:
 
 | Asset | Wheelhouse | Install requires | Use when |
 | --- | --- | --- | --- |
-| `litearm-platform-agent-<version>-online.tar.gz` | None | Network access to the configured Python package index (PyPI by default) | The robot host can reach the package index. |
-| `litearm-platform-agent-<version>-linux-x86_64-py311-offline-full.tar.gz` | Full (`inference` + `vision`) | No network | The site is isolated and needs remote inference and camera preview. |
+| `litearm-platform-agent-<version>-online.tar.gz` | None | System Python 3.11-3.13 and network access to the configured Python package index (PyPI by default) | The robot host can reach the package index. |
+| `litearm-platform-agent-<version>-linux-x86_64-py311-offline-full.tar.gz` | Full (`inference` + `vision`) | No network and no system Python; the bundle includes Python 3.11 | The site is isolated and needs remote inference and camera preview. |
 | `SHA256SUMS` | — | — | Verifies every asset in the release. |
 
-The offline wheelhouse is built for one Python version (`py311` in the current
-asset name). Confirm the exact version in `BUILD-INFO.json` inside the bundle.
-`offline-core` (arm only) and `offline-inference` (no cameras) can be built on
-request with `scripts/build_wheelhouse.sh` in the bundle.
+The offline wheelhouse is built for one Python version. The portable
+`offline-full` bundle includes its own CPython 3.11 runtime, so Ubuntu 22.04
+hosts do not need a newer system Python. `offline-core` (arm only) and
+`offline-inference` (no cameras) can be built on request with
+`scripts/build_wheelhouse.sh` in the bundle.
 
 ## Requirements
 
 - Ubuntu 22.04/24.04 x86_64 with systemd.
-- Python 3.11-3.13. An offline bundle only works with the Python version
-  recorded in `BUILD-INFO.json`.
+- `online`: Python 3.11-3.13 on the host.
+- `offline-full`: no system Python required; the bundle ships Python 3.11.
 - The arm over USB CDC, cameras under `/dev/v4l/by-id/`, and a LiteGrip CAN
   interface when a gripper is fitted.
 - Network reachability to the MQTT broker and the ADB platform.
@@ -43,7 +44,7 @@ Set `VERSION` to the release version, then download both the variant and the
 checksums:
 
 ```bash
-VERSION=0.2.0
+VERSION=0.3.0
 BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
 curl -fLO "${BASE}/litearm-platform-agent-${VERSION}-online.tar.gz"
 curl -fLO "${BASE}/SHA256SUMS"
@@ -73,15 +74,9 @@ installer is the supported upgrade path.
 
 ## First run
 
-Open the local console through an SSH tunnel; it listens on loopback only:
-
-```bash
-ssh -L 8770:127.0.0.1:8770 <user>@<robot-host>
-```
-
-Open `http://localhost:8770/` on the operator workstation and complete the
-first-run checklist: device binding, platform MQTT, arm serial port, cameras,
-and platform inference. Save, then restart the service:
+Open `http://127.0.0.1:8770/` on the robot host and complete the first-run
+checklist: device binding, platform MQTT, arm serial port, cameras, and
+platform inference. Save, then restart the service:
 
 ```bash
 sudo systemctl restart litearm-agent

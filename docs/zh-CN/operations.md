@@ -85,7 +85,7 @@ sudo -u litearm /opt/litearm-agent/venv/bin/litearm-agent \
 安装脚本就是受支持的升级路径。准备新 wheel 和对应 `wheelhouse/`，先备份配置，再执行：
 
 ```bash
-sudo ./scripts/install.sh /path/to/litearm_platform_agent-0.2.0-py3-none-any.whl \
+sudo ./scripts/install.sh /path/to/litearm_platform_agent-0.3.0-py3-none-any.whl \
   --wheelhouse ./wheelhouse
 ```
 

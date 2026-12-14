@@ -23,7 +23,9 @@ directory plus the fixed state directory.
 ## Prerequisites
 
 - Ubuntu 22.04, 24.04 or newer, `systemd` as PID 1.
-- Python 3.11, 3.12 or 3.13 (the package declares `>=3.11,<3.14`).
+- Python 3.11, 3.12 or 3.13 (the package declares `>=3.11,<3.14`) when the
+  bundle does not include `runtime/python/`. The portable `offline-full` bundle
+  ships Python 3.11 and does not need a system interpreter.
   Ubuntu 22.04 ships 3.10; see [Python 3.11 on Ubuntu](#python-311-on-ubuntu).
 - A release bundle containing:
   - the agent wheel (`litearm_platform_agent-*.whl`), normally in `dist/`;
@@ -64,7 +66,7 @@ sudo ./scripts/install.sh
 
 # Explicit wheel and SDK wheelhouse:
 sudo ./scripts/install.sh \
-  dist/litearm_platform_agent-0.2.0-py3-none-any.whl \
+  dist/litearm_platform_agent-0.3.0-py3-none-any.whl \
   --wheelhouse ./wheelhouse
 ```
 
@@ -98,7 +100,8 @@ Options:
 
 The installer:
 
-1. verifies Python 3.11-3.13;
+1. uses the bundled Python runtime in `runtime/python/` when present, otherwise
+   verifies Python 3.11-3.13;
 2. creates the service user/group (default `litearm`; no login shell, home
    `/var/lib/litearm-agent`) and adds it to `dialout` and `video`;
 3. creates `/opt/litearm-agent/venv` and installs the SDK (from the wheelhouse
@@ -123,6 +126,10 @@ transitive dependencies):
 ```bash
 sudo env PIP_NO_INDEX=1 ./scripts/install.sh --wheelhouse ./wheelhouse
 ```
+
+When the bundle contains `runtime/python/`, the installer copies it to
+`/opt/litearm-agent/python` and uses it to create the venv, so the host does
+not need a system Python 3.11-3.13.
 
 Without `PIP_NO_INDEX`, pip uses `--find-links` for local wheels and falls
 back to the configured index for anything missing. With `PIP_NO_INDEX=1` the
@@ -422,6 +429,9 @@ preview TLS files, and other files in `/etc/litearm-agent` are not removed by
 `--purge`.
 
 ## Python 3.11 on Ubuntu
+
+The portable `offline-full` bundle includes Python 3.11, so this section is
+only needed for the `online` bundle or a bundle without `runtime/python/`.
 
 Ubuntu 22.04 ships Python 3.10. Install 3.11 from deadsnakes:
 

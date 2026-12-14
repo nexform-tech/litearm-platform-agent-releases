@@ -17,19 +17,20 @@ ADB 平台是主操作界面；本地控制台用于主机侧配置、状态查�
 
 | 资产 | wheelhouse | 安装时依赖 | 适用场景 |
 | --- | --- | --- | --- |
-| `litearm-platform-agent-<版本>-online.tar.gz` | 无 | 需要访问配置的 Python 包索引（默认 PyPI） | 机器人主机可以访问包索引。 |
-| `litearm-platform-agent-<版本>-linux-x86_64-py311-offline-full.tar.gz` | 完整（`inference` + `vision`） | 不需要网络 | 现场隔离，且需要远程推理和相机预览。 |
+| `litearm-platform-agent-<版本>-online.tar.gz` | 无 | 系统 Python 3.11–3.13，以及访问配置的 Python 包索引（默认 PyPI） | 机器人主机可以访问包索引。 |
+| `litearm-platform-agent-<版本>-linux-x86_64-py311-offline-full.tar.gz` | 完整（`inference` + `vision`） | 不需要网络，也不需要系统 Python；包内自带 Python 3.11 | 现场隔离，且需要远程推理和相机预览。 |
 | `SHA256SUMS` | — | — | 校验该版本的所有资产。 |
 
-离线 wheelhouse 只适用于一个 Python 版本（当前资产名中的 `py311`）。请以包内
-`BUILD-INFO.json` 记录的版本为准。`offline-core`（仅机械臂）和
-`offline-inference`（无相机）可以按现场需要，用包内
+离线 wheelhouse 只适用于一个 Python 版本。`offline-full` 包内自带 CPython
+3.11 运行时，Ubuntu 22.04 主机不需要额外安装新版 Python。`offline-core`
+（仅机械臂）和 `offline-inference`（无相机）可以按现场需要，用包内
 `scripts/build_wheelhouse.sh` 构建。
 
 ## 环境要求
 
 - Ubuntu 22.04/24.04 x86_64，使用 systemd。
-- Python 3.11–3.13。离线包必须使用 `BUILD-INFO.json` 中记录的 Python 版本。
+- `online`：机器人主机需要 Python 3.11–3.13。
+- `offline-full`：不需要系统 Python，包内自带 Python 3.11。
 - 机械臂通过 USB CDC 连接；相机出现在 `/dev/v4l/by-id/`；使用 LiteGrip 时
   CAN 接口已配置并处于 UP 状态。
 - 机器人主机能访问 MQTT Broker 和 ADB 平台。
@@ -39,7 +40,7 @@ ADB 平台是主操作界面；本地控制台用于主机侧配置、状态查�
 把 `VERSION` 设为 Release 页面显示的版本，下载安装包和校验文件：
 
 ```bash
-VERSION=0.2.0
+VERSION=0.3.0
 BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
 curl -fLO "${BASE}/litearm-platform-agent-${VERSION}-online.tar.gz"
 curl -fLO "${BASE}/SHA256SUMS"
@@ -68,14 +69,8 @@ sudo env PIP_NO_INDEX=1 ./scripts/install.sh --wheelhouse ./wheelhouse
 
 ## 首次配置
 
-本地控制台只监听回环地址，请通过 SSH 隧道访问：
-
-```bash
-ssh -L 8770:127.0.0.1:8770 <user>@<robot-host>
-```
-
-在操作员电脑打开 `http://localhost:8770/`，按首次设置清单填写设备绑定、平台
-MQTT、机械臂串口、相机和平台推理，保存后重启服务：
+在机器人主机上打开 `http://127.0.0.1:8770/`，按首次设置清单填写设备绑定、
+平台 MQTT、机械臂串口、相机和平台推理，保存后重启服务：
 
 ```bash
 sudo systemctl restart litearm-agent
