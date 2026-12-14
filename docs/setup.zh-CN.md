@@ -33,4 +33,4 @@ sudo env PIP_NO_INDEX=1 ./scripts/install.sh --wheelhouse ./wheelhouse
 ## 后续
 
 - [快速开始](zh-CN/quick-start.md)：首次设置清单和验证。
-- [部署说明](../deploy/README.md)：安装器参数、目录布局、升级和卸载。
+- [部署说明（英文）](../deploy/README.md)：安装器参数、目录布局、升级和卸载。

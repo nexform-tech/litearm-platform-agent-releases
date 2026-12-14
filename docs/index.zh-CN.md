@@ -16,7 +16,7 @@
 
 1. [安装](setup.zh-CN.md)：从发布包到运行服务的最短路径。
 2. [快速开始](zh-CN/quick-start.md)：首次安装、首次设置和验证。
-3. [部署说明](../deploy/README.md)：安装器参数、目录布局、systemd、升级和
+3. [部署说明（英文）](../deploy/README.md)：安装器参数、目录布局、systemd、升级和
    卸载。
 4. [运维手册](zh-CN/operations.md)：服务、日志、备份、权限、预览网络和模型
    令牌。

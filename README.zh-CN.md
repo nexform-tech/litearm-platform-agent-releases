@@ -115,7 +115,7 @@ sudo ./scripts/uninstall.sh
 
 - [文档索引](docs/index.zh-CN.md)
 - [安装](docs/setup.zh-CN.md)
-- [部署说明](deploy/README.md)
+- [部署说明（英文）](deploy/README.md)
 - [快速开始](docs/zh-CN/quick-start.md)
 - [运维手册](docs/zh-CN/operations.md)
 - [故障排查](docs/zh-CN/troubleshooting.md)
