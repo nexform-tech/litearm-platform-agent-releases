@@ -33,7 +33,7 @@ on a robot host. It is written for field engineers and integrators.
 
 ## Safety
 
-The local console and the platform provide software stops, not a physical
-emergency stop. Keep the physical E-stop within reach during motion. Review the
-safety checks in the [quick start](quick-start.md) before you enable remote
-motion.
+The local console and the platform provide software stops that do not cut
+power. The system has no physical E-stop. Clear the workspace before motion
+and follow the site's power-disconnect procedure. Review the safety checks in
+the [quick start](quick-start.md) before you enable remote motion.
