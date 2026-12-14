@@ -64,7 +64,7 @@ sudo ./scripts/install.sh
 
 # Explicit wheel and SDK wheelhouse:
 sudo ./scripts/install.sh \
-  dist/litearm_platform_agent-0.1.1-py3-none-any.whl \
+  dist/litearm_platform_agent-0.2.0-py3-none-any.whl \
   --wheelhouse ./wheelhouse
 ```
 
