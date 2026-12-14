@@ -1,0 +1,115 @@
+# Credential-free example for litearm-platform-agent.
+#
+# Copy this file to config.local.yaml (git-ignored), edit the device binding
+# and broker settings, and keep the copy at mode 0600:
+#
+#   cp config.example.yaml config.local.yaml   # skip if the copy exists
+#   chmod 600 config.local.yaml
+#
+# Never commit real MQTT credentials.
+device_name: "replace-me"
+
+mqtt:
+  broker_host: "localhost"
+  broker_port: 1883
+  robot_id: "REPLACE_DEVICE_ID"          # platform device ID, exact
+  client_id: "GID_robot@@@REPLACE_DEVICE_ID"  # must match the platform
+  username: ""
+  password: ""
+  tls: false
+  tls_ca_file: ""                        # private CA PEM; requires tls: true
+
+# Optional: copy the inference template from the deployed model. When the
+# section is present, serve_url selects remote inference and every action key
+# needs an explicit [low, high] limit. The block below is commented out so the
+# example runs offline by default.
+#
+# inference:
+#   serve_url: "https://model.example"
+#   action_keys: [joint1.pos, joint2.pos, joint3.pos, joint4.pos,
+#                 joint5.pos, joint6.pos, joint7.pos]
+#   action_limits: {joint1.pos: [-3.0, 3.0], joint2.pos: [-3.0, 3.0],
+#                   joint3.pos: [-3.0, 3.0], joint4.pos: [-3.0, 3.0],
+#                   joint5.pos: [-3.0, 3.0], joint6.pos: [-3.0, 3.0],
+#                   joint7.pos: [-3.0, 3.0]}
+#   cameras: {wrist: wrist}
+#   state: {joint_positions: [joint1.pos, joint2.pos, joint3.pos,
+#                             joint4.pos, joint5.pos, joint6.pos, joint7.pos]}
+#   task: "pick and place"
+#   fps: 10
+#   execute_steps: 1                      # execute_steps/fps < max_action_age_s
+#   request_timeout_s: 5
+#   max_action_age_s: 2
+#   expected_action_width: 7
+#   allow_remote_motion: false            # SAFETY: enable only after review
+#   max_step_delta_rad: 0.2
+#   auth_token_env: "ADB_MODEL_API_KEY"   # token is read from this env at request time
+#   auth_header: "Authorization"          # e.g. X-API-Key for other gateways
+#   auth_prefix: "Bearer "                # sent as "<prefix><token>"
+
+preview_url: null
+preview_host: "127.0.0.1"
+preview_port: 8765
+preview_origins: []
+# Old LiteArm platform video-pane names. The canonical local keys are wrist,
+# right_wrist and head; partial overrides merge with these defaults, and a
+# configured camera key without an alias keeps its own name (the platform will
+# not match that pane, and doctor warns). Display names must be unique.
+preview_camera_aliases:
+  wrist: left_wrist_camera
+  right_wrist: right_wrist_camera
+  head: head_camera
+# To serve preview over HTTPS (required when the platform page is HTTPS, to
+# avoid browser mixed-content blocking), set BOTH files below. Leave both empty
+# to serve plain HTTP or to terminate TLS at a reverse proxy.
+preview_tls_cert: ""
+preview_tls_key: ""
+
+# Optional local browser UI: http://127.0.0.1:8770/
+# It binds loopback only (127.0.0.1, ::1 or localhost) so it is never exposed
+# to the network. The agent generates an access token at runtime and injects it
+# into the page; do not put a token here. The E-stop button in the local UI is
+# a SOFTWARE stop, not a physical emergency stop. The ADB platform remains the
+# primary UI; this page is an operator convenience for local diagnosis.
+ui:
+  enabled: true
+  host: "127.0.0.1"               # loopback only
+  port: 8770                      # 1024..65535
+
+arm:
+  port: ""                              # empty = auto-discover USB CDC
+  zero_gravity_keepalive_s: 0.04        # SDK/firmware window [0.005, 0.10)
+  payload_mass_kg: 0.0
+  payload_com_m: [0.0, 0.0, 0.0]
+  gripper_present: false
+
+vision:
+  # Local observation key -> device selector. 0 = vision off; 1-3 cameras are
+  # supported. Canonical keys are wrist (left_wrist_camera pane), right_wrist
+  # (right_wrist_camera) and head (head_camera):
+  #   cameras:
+  #     wrist: "/dev/v4l/by-id/usb-camera-a-video-index0"
+  #     right_wrist: "/dev/v4l/by-id/usb-camera-b-video-index0"
+  #     head: "/dev/v4l/by-id/usb-camera-c-video-index0"
+  # A selector is a /dev/v4l/by-id/... path, a /dev/video* node, a decimal
+  # V4L2 index, or `auto` (at most one camera). Selectors must be distinct.
+  cameras: {}
+  width: 640
+  height: 480
+  fps: 30
+  # One global pixel format for every configured camera. Some UVC devices
+  # (including the integrated laptop camera) only deliver frames in MJPG, so
+  # MJPG is the default. Must be 4 ASCII alphanumeric characters; an empty
+  # string leaves the driver default.
+  fourcc: "MJPG"
+  # Legacy files may still use `device` (single wrist camera) or `enabled`;
+  # they are accepted on load and removed when the UI saves `cameras`.
+
+agent:
+  log_level: "INFO"
+  state_dir: "~/.local/state/litearm-agent"
+  # Platform transport: mqtt (ADB platform, default) or stdio (local testing).
+  # The run --platform flag overrides this for one process; edits apply on
+  # restart. MQTT connects with the device client id, so stop an existing
+  # online client first or it will be displaced.
+  platform: "mqtt"
