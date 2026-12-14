@@ -1,3 +1,5 @@
+English | [简体中文](README.zh-CN.md)
+
 # LiteArm platform agent: robot-host deployment
 
 This guide installs the headless agent as a systemd service on an Ubuntu
@@ -69,6 +71,7 @@ litearm-platform-agent-<version>/
 ├── config.example.yaml
 ├── deploy/litearm-agent.service
 ├── deploy/README.md
+├── deploy/README.zh-CN.md
 └── scripts/install.sh, scripts/uninstall.sh
 ```
 

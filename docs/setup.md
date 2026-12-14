@@ -35,7 +35,6 @@ it is absent, and starts `litearm-agent.service`.
 
 ## Next
 
-- [Quick start (Chinese)](zh-CN/quick-start.md): first-run checklist and
-  verification.
+- [Quick start](quick-start.md): first-run checklist and verification.
 - [Deployment guide](../deploy/README.md): installer options, install layout,
   upgrade, and uninstall.

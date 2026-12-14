@@ -117,16 +117,16 @@ sudo ./scripts/uninstall.sh
 
 ## Documentation
 
-Every package contains its own customer README, deployment guide, and Chinese
-quick-start, operations, and troubleshooting manuals. The same documents are
-mirrored in this repository:
+Every package contains its own customer README, deployment guide, and
+quick-start, operations, and troubleshooting manuals in English and Chinese.
+The same documents are mirrored in this repository:
 
 - [Documentation index](docs/index.md)
 - [Setup](docs/setup.md)
 - [Deployment guide](deploy/README.md)
-- [Quick start (Chinese)](docs/zh-CN/quick-start.md)
-- [Operations (Chinese)](docs/zh-CN/operations.md)
-- [Troubleshooting (Chinese)](docs/zh-CN/troubleshooting.md)
+- [Quick start](docs/quick-start.md)
+- [Operations](docs/operations.md)
+- [Troubleshooting](docs/troubleshooting.md)
 
 ## 文档
 

@@ -110,15 +110,15 @@ sudo ./scripts/uninstall.sh
 
 ## 文档
 
-每个安装包都包含自己的客户 README、部署说明，以及中文快速开始、运维和故障
+每个安装包都包含自己的客户 README、部署说明，以及中英文快速开始、运维和故障
 排查手册。本仓库同步存放同样的文档：
 
 - [文档索引](docs/index.zh-CN.md)
 - [安装](docs/setup.zh-CN.md)
-- [部署说明（英文）](deploy/README.md)
-- [快速开始](docs/zh-CN/quick-start.md)
-- [运维手册](docs/zh-CN/operations.md)
-- [故障排查](docs/zh-CN/troubleshooting.md)
+- [部署说明](deploy/README.zh-CN.md)
+- [快速开始](docs/quick-start.zh-CN.md)
+- [运维手册](docs/operations.zh-CN.md)
+- [故障排查](docs/troubleshooting.zh-CN.md)
 
 ## 许可证
 
