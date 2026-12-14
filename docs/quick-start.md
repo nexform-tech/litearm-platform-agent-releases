@@ -1,7 +1,7 @@
 English | [简体中文](quick-start.zh-CN.md)
 
 This guide is for field personnel deploying the Agent on a robot host for the
-first time. After these steps, the arm appears on the ADB platform, where you
+first time. After these steps, the arm appears on the LiteArm platform, where you
 can view status and run remote inference. For installer parameters, see the
 [deployment guide](../deploy/README.md); for daily operations and
 troubleshooting, see the [operations manual](operations.md) and
@@ -30,7 +30,7 @@ English gloss in parentheses on first use.
 
 ### 1.2 Network and platform information
 
-The robot host must reach the MQTT broker, the ADB platform, and the model
+The robot host must reach the MQTT broker, the LiteArm platform, and the model
 service when remote inference is enabled. The platform browser must also
 reach the preview address (default port `8765`); if the platform page is
 HTTPS, preview must also be HTTPS.
@@ -44,7 +44,7 @@ Confirm these values with the platform administrator and enter them exactly:
 | MQTT client ID `mqtt.client_id` | Defaults to `GID_robot@@@<device ID>`; must match the platform. |
 | MQTT host, port, username, password | Broker connection settings. |
 | Model service URL, task text | Remote inference; the task text must match training. |
-| Model token environment variable | Used when the model service requires authentication; default `ADB_MODEL_API_KEY`. |
+| Model token environment variable | Used when the model service requires authentication; default `LITEARM_MODEL_API_KEY`. |
 
 **Do not** use the `stdio` platform connection on a production device. It is
 for local testing only and does not connect to the broker.
@@ -67,7 +67,7 @@ If the wheel is not in the default location, pass its path as the first
 argument:
 
 ```bash
-sudo ./scripts/install.sh dist/litearm_platform_agent-0.3.1-py3-none-any.whl --wheelhouse ./wheelhouse
+sudo ./scripts/install.sh dist/litearm_platform_agent-0.3.3-py3-none-any.whl --wheelhouse ./wheelhouse
 ```
 
 The installer creates the service account and `/var/lib/litearm-agent`,
@@ -234,7 +234,7 @@ the save is rejected.
 
 If the model service requires a Bearer Token, put it in the service process
 environment under the variable named by `inference.auth_token_env` (default
-`ADB_MODEL_API_KEY`). Do not write it into YAML or paste it into the page or
+`LITEARM_MODEL_API_KEY`). Do not write it into YAML or paste it into the page or
 logs. See the [operations manual](operations.md) for systemd setup.
 
 Save and restart. The **推理** (Inference) badge shows **未配置** (Not

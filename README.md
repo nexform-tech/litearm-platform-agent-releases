@@ -1,14 +1,14 @@
 English | [简体中文](README.zh-CN.md)
 
 LiteArm Platform Agent is a headless, control-only agent that connects a LiteArm
-arm and an optional LiteGrip to the ADB platform. It owns the arm over USB CDC,
+arm and an optional LiteGrip to the LiteArm platform. It owns the arm over USB CDC,
 speaks the platform MQTT protocol, runs the remote-inference lifecycle, applies
 local safety checks, and serves a loopback-only local console plus optional
 camera preview.
 
 # LiteArm Platform Agent
 
-The ADB platform remains the primary operator UI. The local console is for
+The LiteArm platform remains the primary operator UI. The local console is for
 on-host configuration, status, maintenance, camera preview, and the software
 E-STOP.
 
@@ -37,7 +37,7 @@ hosts do not need a newer system Python. `offline-core` (arm only) and
 - `offline-full`: no system Python required; the bundle ships Python 3.11.
 - The arm over USB CDC, cameras under `/dev/v4l/by-id/`, and a LiteGrip CAN
   interface when a gripper is fitted.
-- Network reachability to the MQTT broker and the ADB platform.
+- Network reachability to the MQTT broker and the LiteArm platform.
 
 ## Install
 
@@ -45,7 +45,7 @@ Set `VERSION` to the release version, then download both the variant and the
 checksums:
 
 ```bash
-VERSION=0.3.1
+VERSION=0.3.3
 BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
 curl -fLO "${BASE}/litearm-platform-agent-${VERSION}-online.tar.gz"
 curl -fLO "${BASE}/SHA256SUMS"

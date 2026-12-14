@@ -1,7 +1,7 @@
 [English](quick-start.md) | 简体中文
 
 本文面向第一次在机器人主机上部署 Agent 的现场人员。按顺序完成后，机械臂会
-作为 ADB 平台设备上线，平台侧可以查看状态并运行远程推理。安装脚本参数见
+作为 LiteArm 平台设备上线，平台侧可以查看状态并运行远程推理。安装脚本参数见
 [部署说明](../deploy/README.zh-CN.md)；日常运维和故障处理见
 [运维手册](operations.zh-CN.md) 和 [故障排查](troubleshooting.zh-CN.md)。
 
@@ -23,7 +23,7 @@
 
 ### 1.2 网络与平台信息
 
-机器人主机需要能访问 MQTT Broker、ADB 平台，以及启用远程推理时的模型服务。
+机器人主机需要能访问 MQTT Broker、LiteArm 平台，以及启用远程推理时的模型服务。
 平台浏览器还需要能访问预览地址（默认端口 `8765`）；平台页面是 HTTPS 时，
 预览也必须是 HTTPS。
 
@@ -36,7 +36,7 @@
 | MQTT 客户端 ID `mqtt.client_id` | 默认 `GID_robot@@@<设备ID>`，必须与平台一致。 |
 | MQTT 主机、端口、用户名、密码 | Broker 连接参数。 |
 | 模型服务地址、任务文本 | 远程推理使用；任务文本要与训练时一致。 |
-| 模型令牌环境变量 | 模型服务要求鉴权时使用，默认 `ADB_MODEL_API_KEY`。 |
+| 模型令牌环境变量 | 模型服务要求鉴权时使用，默认 `LITEARM_MODEL_API_KEY`。 |
 
 **不要**在生产设备上使用 `stdio` 平台连接。它只用于本机测试，不会连接
 Broker。
@@ -58,7 +58,7 @@ sudo env PIP_NO_INDEX=1 ./scripts/install.sh --wheelhouse ./wheelhouse
 如果 wheel 不在默认位置，把路径作为第一个参数传入：
 
 ```bash
-sudo ./scripts/install.sh dist/litearm_platform_agent-0.3.1-py3-none-any.whl --wheelhouse ./wheelhouse
+sudo ./scripts/install.sh dist/litearm_platform_agent-0.3.3-py3-none-any.whl --wheelhouse ./wheelhouse
 ```
 
 安装脚本会创建服务账号和 `/var/lib/litearm-agent`，在
@@ -199,7 +199,7 @@ systemd 服务：服务的标准输入是 `/dev/null`，会立即读到 EOF 并�
 `执行步数 / 帧率 < 动作最大时效`，否则保存会被拒绝。
 
 模型服务要求 Bearer Token 时，把令牌放在服务进程的环境中，变量名由
-`inference.auth_token_env` 指定（默认 `ADB_MODEL_API_KEY`）。令牌不写入
+`inference.auth_token_env` 指定（默认 `LITEARM_MODEL_API_KEY`）。令牌不写入
 YAML，也不要粘贴到页面或日志。systemd 设置见[运维手册](operations.zh-CN.md)。
 
 保存并重启。**推理** 徽标显示 **未配置**、**离线**、**空闲**、**已准备**、

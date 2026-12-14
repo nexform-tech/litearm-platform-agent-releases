@@ -96,7 +96,7 @@ The installer is the supported upgrade path. Prepare the new wheel and the
 matching `wheelhouse/`, back up the configuration, then run:
 
 ```bash
-sudo ./scripts/install.sh /path/to/litearm_platform_agent-0.3.1-py3-none-any.whl \
+sudo ./scripts/install.sh /path/to/litearm_platform_agent-0.3.3-py3-none-any.whl \
   --wheelhouse ./wheelhouse
 ```
 
@@ -249,14 +249,14 @@ software stop and does not cut power.
 ## 11. Model token
 
 If the model service requires a Bearer Token, keep it only in the service
-environment under `inference.auth_token_env` (default `ADB_MODEL_API_KEY`).
+environment under `inference.auth_token_env` (default `LITEARM_MODEL_API_KEY`).
 
 ```bash
 sudo install -m 0600 -o root -g root /dev/null /etc/litearm-agent.env
 sudoedit /etc/litearm-agent.env
 ```
 
-Add `ADB_MODEL_API_KEY=<token>`, then load the file with a systemd drop-in:
+Add `LITEARM_MODEL_API_KEY=<token>`, then load the file with a systemd drop-in:
 
 ```bash
 sudo systemctl edit litearm-agent
