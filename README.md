@@ -1,11 +1,12 @@
 English | [简体中文](README.zh-CN.md)
 
-# LiteArm Platform Agent
+LiteArm Platform Agent is a headless, control-only agent that connects a LiteArm
+arm and an optional LiteGrip to the ADB platform. It owns the arm over USB CDC,
+speaks the platform MQTT protocol, runs the remote-inference lifecycle, applies
+local safety checks, and serves a loopback-only local console plus optional
+camera preview.
 
-Headless, control-only agent that connects a LiteArm arm and an optional
-LiteGrip to the ADB platform. It owns the arm over USB CDC, speaks the platform
-MQTT protocol, runs the remote-inference lifecycle, applies local safety checks,
-and serves a loopback-only local console plus optional camera preview.
+# LiteArm Platform Agent
 
 The ADB platform remains the primary operator UI. The local console is for
 on-host configuration, status, maintenance, camera preview, and the software
@@ -44,7 +45,7 @@ Set `VERSION` to the release version, then download both the variant and the
 checksums:
 
 ```bash
-VERSION=0.3.0
+VERSION=0.3.1
 BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
 curl -fLO "${BASE}/litearm-platform-agent-${VERSION}-online.tar.gz"
 curl -fLO "${BASE}/SHA256SUMS"
@@ -116,14 +117,20 @@ sudo ./scripts/uninstall.sh
 
 ## Documentation
 
-Every package contains its own customer README, deployment guide, and Chinese
-quick-start, operations, and troubleshooting manuals. The same documents are
-mirrored in this repository:
+Every package contains its own customer README, deployment guide, and
+quick-start, operations, and troubleshooting manuals in English and Chinese.
+The same documents are mirrored in this repository:
 
+- [Documentation index](docs/index.md)
+- [Setup](docs/setup.md)
 - [Deployment guide](deploy/README.md)
-- [Quick start (Chinese)](docs/zh-CN/quick-start.md)
-- [Operations (Chinese)](docs/zh-CN/operations.md)
-- [Troubleshooting (Chinese)](docs/zh-CN/troubleshooting.md)
+- [Quick start](docs/quick-start.md)
+- [Operations](docs/operations.md)
+- [Troubleshooting](docs/troubleshooting.md)
+
+## 文档
+
+中文文档入口：[部署与运维文档](docs/index.zh-CN.md)。
 
 ## License
 

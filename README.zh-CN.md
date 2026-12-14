@@ -1,10 +1,11 @@
 [English](README.md) | 简体中文
 
-# LiteArm Platform Agent
+LiteArm Platform Agent 是无头、只负责控制的 LiteArm 机械臂平台代理：通过
+USB CDC 独占机械臂，使用 MQTT 接入 ADB 平台，执行远程推理生命周期和本地
+安全检查，并提供仅监听回环地址的本地控制台和可选的相机预览。可选的
+LiteGrip 夹爪通过 CAN 接入。
 
-无头、只负责控制的 LiteArm 机械臂平台代理：通过 USB CDC 独占机械臂，使用
-MQTT 接入 ADB 平台，执行远程推理生命周期和本地安全检查，并提供仅监听回环地址
-的本地控制台和可选的相机预览。可选的 LiteGrip 夹爪通过 CAN 接入。
+# LiteArm Platform Agent
 
 ADB 平台是主操作界面；本地控制台用于主机侧配置、状态查看、维护、相机预览和
 软件急停。
@@ -40,7 +41,7 @@ ADB 平台是主操作界面；本地控制台用于主机侧配置、状态查�
 把 `VERSION` 设为 Release 页面显示的版本，下载安装包和校验文件：
 
 ```bash
-VERSION=0.3.0
+VERSION=0.3.1
 BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
 curl -fLO "${BASE}/litearm-platform-agent-${VERSION}-online.tar.gz"
 curl -fLO "${BASE}/SHA256SUMS"
@@ -109,13 +110,15 @@ sudo ./scripts/uninstall.sh
 
 ## 文档
 
-每个安装包都包含自己的客户 README、部署说明，以及中文快速开始、运维和故障
+每个安装包都包含自己的客户 README、部署说明，以及中英文快速开始、运维和故障
 排查手册。本仓库同步存放同样的文档：
 
-- [部署说明](deploy/README.md)
-- [快速开始](docs/zh-CN/quick-start.md)
-- [运维手册](docs/zh-CN/operations.md)
-- [故障排查](docs/zh-CN/troubleshooting.md)
+- [文档索引](docs/index.zh-CN.md)
+- [安装](docs/setup.zh-CN.md)
+- [部署说明](deploy/README.zh-CN.md)
+- [快速开始](docs/quick-start.zh-CN.md)
+- [运维手册](docs/operations.zh-CN.md)
+- [故障排查](docs/troubleshooting.zh-CN.md)
 
 ## 许可证
 
