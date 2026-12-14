@@ -92,7 +92,7 @@ sudo -u litearm /opt/litearm-agent/venv/bin/litearm-agent \
 然后执行：
 
 ```bash
-sudo ./scripts/install.sh /path/to/litearm_platform_agent-0.3.1-py3-none-any.whl \
+sudo ./scripts/install.sh /path/to/litearm_platform_agent-0.3.2-py3-none-any.whl \
   --wheelhouse ./wheelhouse
 ```
 
@@ -234,14 +234,14 @@ sudo systemctl start litearm-agent
 ## 11. 模型令牌
 
 模型服务要求 Bearer Token 时，只放在服务进程的环境中，变量名由
-`inference.auth_token_env` 指定（默认 `ADB_MODEL_API_KEY`）。
+`inference.auth_token_env` 指定（默认 `LITEARM_MODEL_API_KEY`）。
 
 ```bash
 sudo install -m 0600 -o root -g root /dev/null /etc/litearm-agent.env
 sudoedit /etc/litearm-agent.env
 ```
 
-加入 `ADB_MODEL_API_KEY=<token>`，然后用 systemd drop-in 加载：
+加入 `LITEARM_MODEL_API_KEY=<token>`，然后用 systemd drop-in 加载：
 
 ```bash
 sudo systemctl edit litearm-agent

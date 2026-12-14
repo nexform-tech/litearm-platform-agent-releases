@@ -3,7 +3,7 @@
 # LiteArm Platform Agent：机器人主机部署
 
 本指南介绍如何在 Ubuntu 22.04 及以上的 x86_64 机器人主机上安装无头 Agent，
-并注册为 systemd 服务。Agent 通过 USB CDC 独占机械臂，使用 MQTT 接入 ADB
+并注册为 systemd 服务。Agent 通过 USB CDC 独占机械臂，使用 MQTT 接入 LiteArm
 平台，并可选提供仅监听回环地址的本地控制台和相机预览。首次设置见
 [快速开始](../docs/quick-start.zh-CN.md)。
 

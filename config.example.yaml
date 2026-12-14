@@ -43,7 +43,7 @@ mqtt:
 #   expected_action_width: 7
 #   allow_remote_motion: false            # SAFETY: enable only after review
 #   max_step_delta_rad: 0.2
-#   auth_token_env: "ADB_MODEL_API_KEY"   # token is read from this env at request time
+#   auth_token_env: "LITEARM_MODEL_API_KEY"   # token is read from this env at request time
 #   auth_header: "Authorization"          # e.g. X-API-Key for other gateways
 #   auth_prefix: "Bearer "                # sent as "<prefix><token>"
 
@@ -69,7 +69,7 @@ preview_tls_key: ""
 # It binds loopback only (127.0.0.1, ::1 or localhost) so it is never exposed
 # to the network. The agent generates an access token at runtime and injects it
 # into the page; do not put a token here. The E-stop button in the local UI is
-# a SOFTWARE stop, not a physical emergency stop. The ADB platform remains the
+# a SOFTWARE stop, not a physical emergency stop. The LiteArm platform remains the
 # primary UI; this page is an operator convenience for local diagnosis.
 ui:
   enabled: true
@@ -108,7 +108,7 @@ vision:
 agent:
   log_level: "INFO"
   state_dir: "~/.local/state/litearm-agent"
-  # Platform transport: mqtt (ADB platform, default) or stdio (local testing).
+  # Platform transport: mqtt (LiteArm platform, default) or stdio (local testing).
   # The run --platform flag overrides this for one process; edits apply on
   # restart. MQTT connects with the device client id, so stop an existing
   # online client first or it will be displaced.

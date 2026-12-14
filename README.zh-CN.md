@@ -1,13 +1,13 @@
 [English](README.md) | 简体中文
 
 LiteArm Platform Agent 是无头、只负责控制的 LiteArm 机械臂平台代理：通过
-USB CDC 独占机械臂，使用 MQTT 接入 ADB 平台，执行远程推理生命周期和本地
+USB CDC 独占机械臂，使用 MQTT 接入 LiteArm 平台，执行远程推理生命周期和本地
 安全检查，并提供仅监听回环地址的本地控制台和可选的相机预览。可选的
 LiteGrip 夹爪通过 CAN 接入。
 
 # LiteArm Platform Agent
 
-ADB 平台是主操作界面；本地控制台用于主机侧配置、状态查看、维护、相机预览和
+LiteArm 平台是主操作界面；本地控制台用于主机侧配置、状态查看、维护、相机预览和
 软件急停。
 
 ## 下载
@@ -34,14 +34,14 @@ ADB 平台是主操作界面；本地控制台用于主机侧配置、状态查�
 - `offline-full`：不需要系统 Python，包内自带 Python 3.11。
 - 机械臂通过 USB CDC 连接；相机出现在 `/dev/v4l/by-id/`；使用 LiteGrip 时
   CAN 接口已配置并处于 UP 状态。
-- 机器人主机能访问 MQTT Broker 和 ADB 平台。
+- 机器人主机能访问 MQTT Broker 和 LiteArm 平台。
 
 ## 安装
 
 把 `VERSION` 设为 Release 页面显示的版本，下载安装包和校验文件：
 
 ```bash
-VERSION=0.3.1
+VERSION=0.3.2
 BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
 curl -fLO "${BASE}/litearm-platform-agent-${VERSION}-online.tar.gz"
 curl -fLO "${BASE}/SHA256SUMS"

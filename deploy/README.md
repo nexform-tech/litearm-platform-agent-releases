@@ -3,7 +3,7 @@ English | [简体中文](README.zh-CN.md)
 # LiteArm platform agent: robot-host deployment
 
 This guide installs the headless agent as a systemd service on an Ubuntu
-22.04+ x86_64 robot host. The agent owns the arm over USB CDC, serves the ADB
+22.04+ x86_64 robot host. The agent owns the arm over USB CDC, serves the LiteArm
 platform over MQTT, and optionally serves a loopback-only local console and
 camera preview. For first-run setup, see the
 [quick start](../docs/quick-start.md).
