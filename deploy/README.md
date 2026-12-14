@@ -131,9 +131,10 @@ The installer:
    if it does not exist**, then sets owner `litearm:litearm`, mode `0600`;
 5. installs, enables and starts `litearm-agent.service`.
 
-The initial start with the example config normally does **not** stay active:
-the device binding and broker are placeholders and the arm may not be
-connected. Edit the configuration and restart.
+The service starts and stays active with the example config: the arm link is
+reported `offline` and retried in the background, and the local console remains
+available. Complete the first-run checklist, save the configuration, and
+restart the service.
 
 ### Offline install
 
@@ -413,8 +414,8 @@ sudo ./scripts/install.sh --app-only \
 ```
 
 This stops the service, runs `pip install --no-deps --force-reinstall`, checks
-dependencies with `pip check`, and restarts.  Use a full install only when the
-pinned SDK or an inference/vision dependency changed.  `scripts/build_wheelhouse.sh`
+dependencies with `pip check`, and restarts. Use a full install only when the
+pinned SDK or an inference/vision dependency changed. `scripts/build_wheelhouse.sh`
 builds a pruned offline runtime (core/inference/vision/full) with a sha256
 `manifest.json`; routine app-only updates are a few hundred KB rather than the
 full 20–150 MB runtime.
