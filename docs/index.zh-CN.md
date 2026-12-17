@@ -1,25 +1,24 @@
 [English](index.md) | 简体中文
 
-本文档说明 LiteArm Platform Agent 在机器人主机上的部署与运维，面向现场工程师
-和集成商。
+本文档说明 LiteArm Agent 桌面安装包在 Ubuntu x86_64 机器人主机上的部署与运维，
+面向现场工程师和集成商。
 
 # 部署与运维
 
-## 选择安装包
+## 安装包
 
-| 主机条件 | 安装包 |
-| --- | --- |
-| 已有 Python 3.11–3.13，并且可以访问配置的 Python 包索引 | `online` |
-| 没有 Python 3.11–3.13、无法访问包索引，或现场不能联网 | `offline-full` |
+客户 Release 提供适用于带桌面会话的 Ubuntu 22.04/24.04 x86_64 的 LiteArm Agent
+桌面 Debian 安装包 `litearm-agent-desktop_<版本>_amd64.deb`。安装包自带 CPython
+运行时、SDK 和扩展；环境要求、目录布局和安装步骤见
+[部署说明](../deploy/README.zh-CN.md)。原来的无头 tar.gz 安装包不再发布。
 
 ## 按顺序阅读
 
-1. [安装](setup.zh-CN.md)：从发布包到运行服务的最短路径。
-2. [快速开始](quick-start.zh-CN.md)：首次安装、首次设置和验证。
-3. [部署说明](../deploy/README.zh-CN.md)：安装器参数、目录布局、systemd、升级
-   和卸载。
-4. [运维手册](operations.zh-CN.md)：服务、日志、备份、权限、预览网络和模型
-   令牌。
+1. [安装](setup.zh-CN.md)：从发布包到运行桌面应用的最短路径。
+2. [快速开始](quick-start.zh-CN.md)：机器人主机上的首次设置和验证。
+3. [部署说明](../deploy/README.zh-CN.md)：桌面安装包布局、配置、CAN/udev、
+   升级和卸载。
+4. [运维手册](operations.zh-CN.md)：日志、备份、权限、预览网络和模型令牌。
 5. [故障排查](troubleshooting.zh-CN.md)：按现象定位 MQTT、串口、相机、
    零重力、推理和本地控制台问题。
 

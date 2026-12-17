@@ -1,7 +1,7 @@
 [English](troubleshooting.md) | 简体中文
 
-本文按现场故障现象组织。先按[快速开始](quick-start.zh-CN.md)确认绑定、服务
-状态和页面徽标，再做针对性检查。服务命令和日志路径见
+本文按现场故障现象组织。先按[快速开始](quick-start.zh-CN.md)确认绑定、应用
+状态和页面徽标，再做针对性检查。桌面应用行为和日志路径见
 [运维手册](operations.zh-CN.md)。
 
 **不要**在工单、截图或聊天中粘贴 MQTT 密码、Bearer Token、签名 URL 或控制台
@@ -13,10 +13,11 @@
 
 现象：**MQTT** 徽标显示 **未连接** 或 **未知**。
 
-1. 查看日志：
+1. 查看控制台的 **日志** 抽屉，或查看
+   `~/.local/state/litearm-agent/logs/agent.jsonl`：
 
    ```bash
-   sudo journalctl -u litearm-agent -n 100 --no-pager | grep -i mqtt
+   grep -i mqtt ~/.local/state/litearm-agent/logs/agent.jsonl | tail -n 100
    ```
 
 2. 核对 **配置 → 平台 MQTT** 的主机、端口、用户名和密码。明文通常为
@@ -33,11 +34,8 @@
 5. 核对 **设备 ID** 和 **MQTT 客户端 ID**；客户端 ID 必须与平台一致。平台
    只允许同一客户端 ID 一个会话，先停止旧客户端。
 
-修改后重启：
-
-```bash
-sudo systemctl restart litearm-agent
-```
+修改后点击配置页底部的 **立即重启**，或关闭窗口后重新启动 **LiteArm
+Agent**。
 
 MQTT 已连接但平台显示离线时，`status.teleop.online` 取决于机械臂链路，见
 第 3 节。
@@ -58,28 +56,21 @@ MQTT 已连接但平台显示离线时，`status.teleop.online` 取决于机械�
 
    ```bash
    ls -l /dev/ttyACM* /dev/serial/by-id/ 2>/dev/null
-   id litearm
+   id
    sudo dmesg | tail -40
    ```
 
 2. 确认 USB 线、供电和稳定的 `/dev/serial/by-id/...` 路径；在
    **配置 → 机械臂** 刷新端口列表。
-3. 把服务账号加入 `dialout` 并重启：
+3. 把桌面用户加入 `dialout` 和 `video`，然后注销并重新登录，让桌面会话
+   获得新组权限：
 
    ```bash
-   sudo usermod -aG dialout,video litearm
-   sudo systemctl restart litearm-agent
+   sudo usermod -aG dialout,video "$USER"
    ```
 
-4. 停止占用串口的其他进程：旧客户端、LiteArm Studio、`status`、`doctor`
-   或第二个 Agent。运行一次性命令前先停止服务：
-
-   ```bash
-   sudo systemctl stop litearm-agent
-   sudo -u litearm /opt/litearm-agent/venv/bin/litearm-agent \
-     doctor --config /etc/litearm-agent/config.yaml
-   sudo systemctl start litearm-agent
-   ```
+4. 停止占用串口的其他进程：旧客户端、LiteArm Studio 或第二个 Agent。
+   打开其他客户端或工具前先关闭桌面应用。
 
 **不要**使用 `chmod 777`；修正组或 udev 规则。
 
@@ -98,11 +89,13 @@ MQTT 已连接但平台显示离线时，`status.teleop.online` 取决于机械�
 
 2. 在 **配置 → 相机与预览** 为每个槽位选择一次相机；**auto** 只能用于
    一个槽位。
-3. 把 `litearm` 加入 `video` 并重启。
+3. 把桌面用户加入 `video`，然后注销并重新登录。
 4. 停止占用相机的其他进程。日志出现 `opened but returned no frame` 时，
    换 USB 端口或降低分辨率/格式。
 5. 有画面但平台不显示时，检查 **预览主机**、**预览端口**、**预览 URL**、
-   **允许的来源**、防火墙和 HTTPS/混合内容。不要开放 `8770`。
+   **允许的来源**、防火墙和 HTTPS/混合内容。端口被占用时，自动预览会依次
+   尝试 8765 到 8769；设置 `preview_port` 或 `preview_url` 会关闭这一回退。
+   不要开放 `8770`。
 
 ## 5. 零重力与故障
 
@@ -113,8 +106,7 @@ MQTT 已连接但平台显示离线时，`status.teleop.online` 取决于机械�
 - 机械臂未连接或存在故障：先处理控制器、关节驱动或断轴故障。
 - 进入零重力前扶稳机械臂并清空工作区。进入零重力会释放力矩；本系统没有
   物理急停。确认现场的断电流程。
-- 零重力期间不要执行 `kill -9` 或强制断开服务；需要停止时使用
-  `sudo systemctl stop litearm-agent`。
+- 零重力期间不要结束进程或断开机械臂；需要停止时关闭桌面窗口并确认退出。
 - 排除机械原因后，再使用 **清除故障**。
 - 使能返回 `ERR[0x10,0x08]` 表示机械臂未激活；先完成厂商激活。
 
@@ -133,7 +125,8 @@ MQTT 已连接但平台显示离线时，`status.teleop.online` 取决于机械�
 | 动作过期 / `Observation expired` | 从观测到执行超过 `max_action_age_s`。保持 `执行步数 / 帧率 < 动作最大时效`；先降低执行步数或提高帧率，再考虑调大时效。 |
 | 已暂停/错误 | 排除原因后执行 `inference.exit`，再 `inference.prepare`，再 `inference.start`。MQTT 重连不会恢复运动。 |
 
-模型服务要求 Bearer Token 时，确认 systemd 环境文件已加载；修改后重启。
+模型服务要求 Bearer Token 时，确认桌面应用进程环境中存在
+`inference.auth_token_env` 指定的变量，然后退出并重新启动应用。
 
 ## 7. 8D 夹爪映射错误
 
@@ -163,29 +156,25 @@ MQTT 已连接但平台显示离线时，`status.teleop.online` 取决于机械�
 
 ## 9. 本地控制台打不开
 
-1. 控制台只监听回环地址。使用：
+1. 桌面窗口内嵌控制台，控制台只监听回环地址。需要用浏览器访问时，在机器人
+   主机上打开 `http://127.0.0.1:8770/`。不支持从其他机器直接访问局域网
+   地址。
+
+2. 查看控制台的 **日志** 抽屉或日志文件：
 
    ```bash
-   ssh -L 8770:127.0.0.1:8770 <user>@<robot-host>
+   grep -i 'local UI' ~/.local/state/litearm-agent/logs/agent.jsonl | tail -n 100
    ```
 
-   不支持直接访问局域网地址。
-
-2. 查看日志：
-
-   ```bash
-   sudo journalctl -u litearm-agent -n 100 --no-pager | grep -i 'local UI'
-   ```
-
-3. 确认 `ui.enabled` 为 true、`ui.host` 为回环地址、端口未被占用。
+3. 确认控制台端口（`ui.port`，默认 `8770`）未被占用。无论 `ui.enabled`
+   如何设置，桌面模式都会启用回环控制台。
 4. **未授权**：重启后令牌变化，重新打开页面。**本地 API 不可达**：检查
-   服务和隧道。`invalid Host header` 表示使用了反向代理或非回环主机名；
-   改用 SSH。
+   应用和日志。`invalid Host header` 表示使用了反向代理或非回环主机名；
+   改用回环地址。
 
 **不要**把 `ui.host` 绑定到 `0.0.0.0`，也不要使用反向代理。
 
 ## 10. 相关文档
 
 - 首次安装：[快速开始](quick-start.zh-CN.md)。
-- 服务、日志、备份、升级：[运维手册](operations.zh-CN.md)。
-- 安装脚本：[部署说明](../deploy/README.zh-CN.md)。
+- 桌面应用布局、日志、备份、升级：[运维手册](operations.zh-CN.md)。

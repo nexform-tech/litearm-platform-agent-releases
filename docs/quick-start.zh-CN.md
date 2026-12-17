@@ -1,9 +1,9 @@
 [English](quick-start.md) | 简体中文
 
-本文面向第一次在机器人主机上部署 Agent 的现场人员。按顺序完成后，机械臂会
-作为 LiteArm 平台设备上线，平台侧可以查看状态并运行远程推理。安装脚本参数见
-[部署说明](../deploy/README.zh-CN.md)；日常运维和故障处理见
-[运维手册](operations.zh-CN.md) 和 [故障排查](troubleshooting.zh-CN.md)。
+本文面向第一次在机器人主机上部署 LiteArm Agent 桌面应用的现场人员。按顺序
+完成后，机械臂会作为 LiteArm 平台设备上线，平台侧可以查看状态并运行远程推理。
+日常运维和故障处理见[运维手册](operations.zh-CN.md) 和
+[故障排查](troubleshooting.zh-CN.md)。
 
 # 快速开始
 
@@ -11,15 +11,18 @@
 
 ### 1.1 主机与权限
 
-- Ubuntu 22.04 或更新版本，x86_64。
-- `online`：系统 Python 3.11–3.13。Ubuntu 22.04 默认是 3.10，需要先安装
-  3.11；安装脚本会给出 `apt` 命令。
-- `offline-full`：不需要安装或升级系统 Python，包内自带 Python 3.11。
-- 安装脚本会创建 `litearm` 服务账号，并加入 `dialout`（串口）和 `video`
-  （相机）组。
+- Ubuntu 22.04 或 24.04，x86_64，带桌面会话。
+- 软件包依赖 `libc6 (>= 2.35)`、`gir1.2-webkit2-4.1`、`iproute2` 和
+  `udev`；缺失的依赖由 `apt` 安装。包内自带 CPython 运行时、SDK、扩展和遥操
+  运行时，不需要安装或升级系统 Python。
+- 应用以当前登录的桌面用户身份运行。按需把该用户加入 `dialout`（串口）和
+  `video`（相机）组，见[运维手册](operations.zh-CN.md)。
 - 机械臂通过 USB CDC 连接，出现为 `/dev/ttyACM*`；相机位于 `/dev/video*`
   或 `/dev/v4l/by-id/*`。
-- 使用 LiteGrip 时，先按夹爪文档配置 CAN 接口，并确认接口处于 UP 状态。
+- 使用 LiteGrip 时，软件包会安装
+  `/lib/udev/rules.d/92-litearm-desktop-can.rules`，在安装和插入 USB 时把匹配
+  的复合 CAN 适配器以 1 Mbit/s 拉起；已经处于活动状态的总线保持不变。确认
+  接口处于 UP 状态。
 
 ### 1.2 网络与平台信息
 
@@ -43,56 +46,47 @@ Broker。
 
 ## 2. 安装
 
-把发布包解压到机器人主机。发布包包含 Agent wheel、`config.example.yaml`、
-`scripts/install.sh` 和 `deploy/`；离线包还包含 `wheelhouse/`。在解压目录
-执行：
+在机器人主机上下载发布包。每个版本发布
+`litearm-agent-desktop_<version>_amd64.deb`、`.deb.sha256` 校验文件和
+`SHA256SUMS`：
 
 ```bash
-# 在线安装：从配置的 pip 源获取 SDK 和依赖
-sudo ./scripts/install.sh
-
-# 离线安装：wheelhouse/ 必须包含 SDK、inference 和 vision 的全部依赖
-sudo env PIP_NO_INDEX=1 ./scripts/install.sh --wheelhouse ./wheelhouse
+VERSION=<version>
+BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
+curl -fLO "${BASE}/litearm-agent-desktop_${VERSION}_amd64.deb"
+curl -fLO "${BASE}/SHA256SUMS"
+grep "litearm-agent-desktop_${VERSION}_amd64.deb" SHA256SUMS | sha256sum -c -
+sudo apt install ./litearm-agent-desktop_${VERSION}_amd64.deb
+litearm-agent-desktop
 ```
 
-如果 wheel 不在默认位置，把路径作为第一个参数传入：
+也可以在应用菜单中打开 **LiteArm Agent**。
 
-```bash
-sudo ./scripts/install.sh dist/litearm_platform_agent-0.3.3-py3-none-any.whl --wheelhouse ./wheelhouse
-```
+软件包会安装 `/usr/lib/litearm-agent-desktop/`（应用包）、
+`/usr/bin/litearm-agent-desktop`（启动器）、
+`/usr/share/applications/litearm-agent.desktop`（菜单项）、应用图标，以及
+CAN 适配器的 udev 规则。
 
-安装脚本会创建服务账号和 `/var/lib/litearm-agent`，在
-`/opt/litearm-agent/venv` 安装 SDK 和 Agent wheel（默认包含 `inference`
-和 `vision`；纯机械臂部署加 `--core-only`），仅在配置不存在时生成
-`/etc/litearm-agent/config.yaml`，然后启动 `litearm-agent.service`。
+桌面应用使用当前用户的配置文件
+`~/.config/litearm-agent/config.yaml`，忽略
+`/etc/litearm-agent/config.yaml`。本地控制台监听
+`http://127.0.0.1:8770/`。**不要**在同一机械臂或本地 UI 端口上同时运行桌面
+应用和无桌面版的 `litearm-agent` systemd 服务。
 
-确认服务状态：
+关闭窗口时会弹出确认框（默认选择取消）；确认后关闭窗口并停止由该窗口启动的
+Agent。控制台内提供日志抽屉和诊断包导出。
 
-```bash
-sudo systemctl status litearm-agent --no-pager
-sudo journalctl -u litearm-agent -n 50 --no-pager
-```
-
-机械臂未连接或串口暂时不可用时，服务保持 `active`。Agent 以 `offline`
-状态运行，在后台重试，并保持本地控制台可用。示例配置使用占位值，完成第 4
-节后才会连接平台。如果服务因配置错误进入 `failed` 并提示
-`start request repeated too quickly`，按[运维手册](operations.zh-CN.md)清除
-失败状态。
+机械臂未连接或串口暂时不可用时，Agent 以 `offline` 状态运行，在后台重试，并
+保持本地控制台可用。默认配置使用占位值，完成第 4 节后才会连接平台。
 
 ## 3. 打开本地控制台
 
-控制台只监听回环地址。有桌面的机器人主机直接打开
-`http://127.0.0.1:8770/`。无桌面主机在操作员电脑上建立 SSH 隧道：
-
-```bash
-ssh -L 8770:127.0.0.1:8770 <user>@<robot-host>
-```
-
-保持会话，然后打开 `http://127.0.0.1:8770/`。页面会从当前服务加载访问
-令牌；Agent 重启后令牌变化，重新打开页面即可。
+桌面窗口内嵌本地控制台，控制台只监听回环地址。在机器人主机上也可以用浏览器
+打开 `http://127.0.0.1:8770/`。页面会从正在运行的 Agent 加载访问令牌；Agent
+重启后令牌变化，重新打开页面即可。
 
 **不要**使用反向代理、把端口转发到 `0.0.0.0`，或把 `ui.host` 改成可路由
-地址。控制台可以下发使能、零重力和软件急停命令，只应通过 SSH 访问。
+地址。控制台可以下发使能、零重力和软件急停命令。
 
 ## 4. 首次设置
 
@@ -107,11 +101,9 @@ ssh -L 8770:127.0.0.1:8770 <user>@<robot-host>
 - **已保存并生效**。
 - **相机已生效；其他配置重启后生效**。
 
-需要时重启：
-
-```bash
-sudo systemctl restart litearm-agent
-```
+需要重启时，点击配置页底部的 **立即重启**。控制台会以相同的启动参数替换
+桌面进程，并重新加载已保存的配置。也可以关闭窗口后重新启动 **LiteArm
+Agent**。
 
 ### 4.1 设备绑定
 
@@ -135,9 +127,8 @@ sudo systemctl restart litearm-agent
 ### 4.2 平台连接
 
 在 **配置 → 平台 MQTT → 平台连接** 选择 **MQTT（连接平台）** 用于生产，
-或 **本地测试（stdio）** 用于本机联调。stdio 不连接 Broker，也不能用于
-systemd 服务：服务的标准输入是 `/dev/null`，会立即读到 EOF 并退出。切换后
-保存并重启。
+或 **本地测试（stdio）** 用于本机联调。stdio 不连接 Broker，只用于本机
+测试。切换后保存并重启。
 
 ### 4.3 机械臂
 
@@ -154,8 +145,8 @@ systemd 服务：服务的标准输入是 `/dev/null`，会立即读到 EOF 并�
 关节表显示 **位置 (q)** 和 **速度 (dq)**。**错误** 字段显示可读故障；
 **零重力** 未激活时显示 **未激活**。
 
-同一根串口只能有一个进程打开。运行 `status`、`doctor`、`zero-g` 前停止
-服务；旧客户端或 LiteArm Studio 也要先停掉。
+同一根串口只能有一个进程打开。运行其他客户端或工具前先关闭桌面应用；旧客户端
+或 LiteArm Studio 也要先停掉。
 
 ### 4.4 相机
 
@@ -169,8 +160,9 @@ systemd 服务：服务的标准输入是 `/dev/null`，会立即读到 EOF 并�
    再调整。`vision.fourcc` 默认 `MJPG`，除非相机要求其他格式，否则不要
    清空。
 4. 预览设置：**预览主机**、**预览端口**（默认 `8765`）、**预览 URL**、
-   **允许的来源**（精确的 `scheme://host[:port]`）。平台页面是 HTTPS 时，
-   配置两个预览 TLS 文件并使用 HTTPS 预览 URL。
+   **允许的来源**（精确的 `scheme://host[:port]`）。端口被占用时，自动预览会
+   依次尝试 8765 到 8769；设置 `preview_port` 或 `preview_url` 会关闭这一
+   回退。平台页面是 HTTPS 时，配置两个预览 TLS 文件并使用 HTTPS 预览 URL。
 
 保存。推理处于 **空闲** 或 **离线** 时，相机和预览立即切换；否则先退出
 推理。平台浏览器必须能直接访问预览地址；只对平台网段开放端口，**不要**
@@ -198,9 +190,11 @@ systemd 服务：服务的标准输入是 `/dev/null`，会立即读到 EOF 并�
 模型的验收；训练配置不同时修改 **高级绑定**。动作需满足
 `执行步数 / 帧率 < 动作最大时效`，否则保存会被拒绝。
 
-模型服务要求 Bearer Token 时，把令牌放在服务进程的环境中，变量名由
-`inference.auth_token_env` 指定（默认 `LITEARM_MODEL_API_KEY`）。令牌不写入
-YAML，也不要粘贴到页面或日志。systemd 设置见[运维手册](operations.zh-CN.md)。
+模型服务要求 Bearer Token 时，把令牌放在桌面应用的进程环境中，变量名由
+`inference.auth_token_env` 指定（默认 `LITEARM_MODEL_API_KEY`）。可以在终端
+中带该变量启动应用，或在打开 **LiteArm Agent** 前在桌面会话环境中设置该
+变量。令牌不写入 YAML，也不要粘贴到页面或日志。详细设置见
+[运维手册](operations.zh-CN.md)。
 
 保存并重启。**推理** 徽标显示 **未配置**、**离线**、**空闲**、**已准备**、
 **运行中**、**错误** 或 **已暂停**。
@@ -243,7 +237,7 @@ YAML，也不要粘贴到页面或日志。systemd 设置见[运维手册](opera
 
 ## 6. 后续
 
-- 服务、日志、备份、升级、卸载、权限和网络：[运维手册](operations.zh-CN.md)。
+- 桌面应用布局、日志、备份、升级、卸载、权限和网络：
+  [运维手册](operations.zh-CN.md)。
 - MQTT、串口、相机、零重力、推理和本地控制台故障：
   [故障排查](troubleshooting.zh-CN.md)。
-- 安装脚本参数和部署布局：[部署说明](../deploy/README.zh-CN.md)。
