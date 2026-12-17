@@ -216,12 +216,15 @@ workspace is safe, the site's power-disconnect procedure is confirmed, and
 the model and action binding are verified. The responsible person makes this
 decision.
 
-With a gripper fitted, **填充 LiteArm 8D 绑定** (Fill LiteArm 8D binding)
-writes 7 joint positions (radians) plus `gripper.pos` (millimeters), the
-firmware default limits, and the timing preset. These are defaults, not model
-acceptance; edit **高级绑定** (Advanced binding) when training differs.
-Actions satisfy `execution steps / frame rate < max action age`; otherwise
-the save is rejected.
+**填充 LiteArm 绑定** (Fill LiteArm binding) writes the 7 joint positions
+(radians), adds `gripper.pos` (millimeters) when a gripper is configured, and
+fills the firmware default limits and timing preset. It maps every configured
+camera as `observation.images.<camera>`; a multi-camera model needs all of its
+cameras in `inference.cameras`, and the console warns when a configured camera
+is not bound. These are defaults, not model acceptance; edit **高级绑定**
+(Advanced binding) when training differs. Actions satisfy
+`execution steps / frame rate < max action age`; otherwise the save is
+rejected.
 
 If the model service requires a Bearer Token, put it in the desktop app's
 process environment under the variable named by `inference.auth_token_env`
