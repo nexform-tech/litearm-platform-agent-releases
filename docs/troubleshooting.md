@@ -1,8 +1,8 @@
 English | [简体中文](troubleshooting.zh-CN.md)
 
-This guide is organized by field symptoms. First confirm the binding, service
+This guide is organized by field symptoms. First confirm the binding, app
 status, and page badges with the [quick start](quick-start.md), then run the
-targeted checks. Service commands and log paths are in
+targeted checks. Desktop app behavior and log paths are in
 [operations](operations.md).
 
 **Do not** paste MQTT passwords, Bearer Tokens, signed URLs, or console tokens
@@ -15,10 +15,11 @@ are not.
 
 Symptom: the **MQTT** badge shows **未连接** (Disconnected) or **未知** (Unknown).
 
-1. Check the log:
+1. Check the logs in the console's **日志** (Logs) drawer, or at
+   `~/.local/state/litearm-agent/logs/agent.jsonl`:
 
    ```bash
-   sudo journalctl -u litearm-agent -n 100 --no-pager | grep -i mqtt
+   grep -i mqtt ~/.local/state/litearm-agent/logs/agent.jsonl | tail -n 100
    ```
 
 2. Check **配置 → 平台 MQTT** host, port, username, and password. Plaintext is
@@ -35,11 +36,8 @@ Symptom: the **MQTT** badge shows **未连接** (Disconnected) or **未知** (Un
 5. Check **设备 ID** and **MQTT 客户端 ID**; the client ID must match the
    platform. The platform allows one session per client ID; stop old clients.
 
-Restart after changes:
-
-```bash
-sudo systemctl restart litearm-agent
-```
+Restart after changes by clicking **立即重启** (Restart now) in the
+Configuration view, or close the window and start **LiteArm Agent** again.
 
 If MQTT is connected but the platform shows the device offline,
 `status.teleop.online` depends on the arm link; see section 3.
@@ -62,29 +60,22 @@ Symptom: the **机械臂** (Arm) badge shows **离线** (Offline); the log shows
 
    ```bash
    ls -l /dev/ttyACM* /dev/serial/by-id/ 2>/dev/null
-   id litearm
+   id
    sudo dmesg | tail -40
    ```
 
 2. Confirm the USB cable, power, and a stable `/dev/serial/by-id/...` path;
    refresh the port list in **配置 → 机械臂**.
-3. Add the service account to `dialout` and restart:
+3. Add your desktop user to `dialout` and `video`, then log out and back in so
+   the desktop session picks up the new groups:
 
    ```bash
-   sudo usermod -aG dialout,video litearm
-   sudo systemctl restart litearm-agent
+   sudo usermod -aG dialout,video "$USER"
    ```
 
-4. Stop any other process holding the port: an old client, LiteArm Studio,
-   `status`, `doctor`, or a second Agent. Stop the service before one-shot
-   commands:
-
-   ```bash
-   sudo systemctl stop litearm-agent
-   sudo -u litearm /opt/litearm-agent/venv/bin/litearm-agent \
-     doctor --config /etc/litearm-agent/config.yaml
-   sudo systemctl start litearm-agent
-   ```
+4. Stop any other process holding the port: an old client, LiteArm Studio, or
+   a second Agent. Close the desktop app before opening another client or
+   tool.
 
 **Do not** use `chmod 777`; fix groups or udev rules.
 
@@ -103,13 +94,15 @@ connected); `cameraStatus` is `false`; `video_streams` returns `null`.
 
 2. Select each camera once in **配置 → 相机与预览**; **auto** can be used for
    one slot.
-3. Add `litearm` to `video` and restart.
+3. Add your desktop user to `video`, then log out and back in.
 4. Stop other processes using the camera. If the log shows
    `opened but returned no frame`, try another USB port or a lower
    resolution/format.
 5. If there is an image but the platform does not show it, check **预览主机**,
    **预览端口**, **预览 URL**, **允许的来源**, firewall, and HTTPS/mixed
-   content. Do not open `8770`.
+   content. Automatic preview tries ports 8765 through 8769 when the port is
+   in use; setting `preview_port` or `preview_url` disables this fallback. Do
+   not open `8770`.
 
 ## 5. Zero-gravity and faults
 
@@ -123,8 +116,8 @@ Symptom: **进入零重力** (Enter zero-gravity) is grayed out; clicking return
 - Support the arm and clear the workspace before entering zero-gravity. It
   releases torque; the system has no physical E-stop. Follow the site's
   power-disconnect procedure.
-- Do not run `kill -9` or force-disconnect the service during zero-gravity;
-  use `sudo systemctl stop litearm-agent`.
+- Do not kill the process or unplug the arm during zero-gravity; close the
+  desktop window and confirm exit to stop the Agent.
 - Rule out mechanical causes before **清除故障** (Clear fault).
 - `ERR[0x10,0x08]` on enable means the arm is not activated; complete vendor
   activation first.
@@ -145,8 +138,9 @@ Symptom: **推理** (Inference) is **未配置** (Not configured) or **离线**
 | Stale action / `Observation expired` | Time from observation to execution exceeded `max_action_age_s`. Keep `execution steps / frame rate < max action age`; lower steps or raise frame rate before raising the age. |
 | Paused/error | Rule out the cause, run `inference.exit`, then `inference.prepare`, then `inference.start`. MQTT reconnect does not restore motion. |
 
-If the model service requires a Bearer Token, confirm the systemd environment
-file is loaded and restart after changes.
+If the model service requires a Bearer Token, confirm the variable named by
+`inference.auth_token_env` is present in the desktop app's process environment,
+then quit and start the app again.
 
 ## 7. 8D gripper mapping errors
 
@@ -182,30 +176,26 @@ record.
 
 ## 9. Local console will not open
 
-1. The console is loopback-only. Use:
+1. The desktop window hosts the console, which listens on loopback only. To
+   use the console in a browser, open `http://127.0.0.1:8770/` on the robot
+   host. Opening the LAN address from another machine is not supported.
+
+2. Check the console's **日志** (Logs) drawer or the log file:
 
    ```bash
-   ssh -L 8770:127.0.0.1:8770 <user>@<robot-host>
+   grep -i 'local UI' ~/.local/state/litearm-agent/logs/agent.jsonl | tail -n 100
    ```
 
-   Opening the LAN address directly is not supported.
-
-2. Check the log:
-
-   ```bash
-   sudo journalctl -u litearm-agent -n 100 --no-pager | grep -i 'local UI'
-   ```
-
-3. Confirm `ui.enabled` is true, `ui.host` is loopback, and the port is free.
+3. Confirm the console port (`ui.port`, default `8770`) is free. Desktop mode
+   always enables the loopback console, regardless of `ui.enabled`.
 4. **未授权** (Unauthorized): the token changed after a restart; reopen the
-   page. **本地 API 不可达** (Local API unreachable): check the service and
-   tunnel. `invalid Host header` means a reverse proxy or non-loopback
-   hostname; use SSH.
+   page. **本地 API 不可达** (Local API unreachable): check the app and log.
+   `invalid Host header` means a reverse proxy or non-loopback hostname; use
+   the loopback address.
 
 **Do not** bind `ui.host` to `0.0.0.0` or use a reverse proxy.
 
 ## 10. Related documents
 
 - First install: [quick start](quick-start.md).
-- Service, logs, backup, upgrade: [operations](operations.md).
-- Installer: [deployment guide](../deploy/README.md).
+- Desktop app layout, logs, backup, upgrade: [operations](operations.md).

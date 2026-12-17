@@ -1,27 +1,29 @@
 English | [简体中文](index.zh-CN.md)
 
-This documentation covers deployment and operations of LiteArm Platform Agent
-on a robot host. It is written for field engineers and integrators.
+This documentation covers deployment and operations of the LiteArm Agent
+desktop package on an Ubuntu x86_64 robot host. It is written for field
+engineers and integrators.
 
 # Deployment and operations
 
-## Choose a package
+## Package
 
-| Host condition | Package |
-| --- | --- |
-| Python 3.11-3.13 is installed, and the host can reach the configured Python package index | `online` |
-| Python 3.11-3.13 is unavailable, the package index is unreachable, or the site has no network | `offline-full` |
+Customer releases provide the LiteArm Agent desktop Debian package
+`litearm-agent-desktop_<version>_amd64.deb` for Ubuntu 22.04/24.04 x86_64 with
+a desktop session. It bundles its own CPython runtime, SDKs, and extras; see
+the [deployment guide](../deploy/README.md) for requirements, layout, and
+installation. The former headless tar.gz bundles are no longer published.
 
 ## Read in order
 
-1. [Setup](setup.md): the shortest path from a release package to a running
-   service.
-2. [Quick start](quick-start.md): first install, first-run checklist, and
-   verification on the robot host.
-3. [Deployment guide](../deploy/README.md): installer options, install layout,
-   systemd, upgrade, and uninstall.
-4. [Operations](operations.md): service, logs, backup, permissions, preview
-   networking, and model tokens.
+1. [Setup](setup.md): the shortest path from a release package to the running
+   desktop app.
+2. [Quick start](quick-start.md): first-run checklist and verification on the
+   robot host.
+3. [Deployment guide](../deploy/README.md): desktop package layout,
+   configuration, CAN/udev, upgrade, and uninstall.
+4. [Operations](operations.md): logs, backup, permissions, preview networking,
+   and model tokens.
 5. [Troubleshooting](troubleshooting.md): symptom-based checks for MQTT,
    serial, cameras, zero-gravity, inference, and the local console.
 

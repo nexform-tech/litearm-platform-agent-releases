@@ -1,10 +1,9 @@
 English | [简体中文](quick-start.zh-CN.md)
 
-This guide is for field personnel deploying the Agent on a robot host for the
-first time. After these steps, the arm appears on the LiteArm platform, where you
-can view status and run remote inference. For installer parameters, see the
-[deployment guide](../deploy/README.md); for daily operations and
-troubleshooting, see the [operations manual](operations.md) and
+This guide is for field personnel deploying the LiteArm Agent desktop app on a
+robot host for the first time. After these steps, the arm appears on the
+LiteArm platform, where you can view status and run remote inference. For daily
+operations and troubleshooting, see the [operations manual](operations.md) and
 [troubleshooting](troubleshooting.md).
 
 The local console is in Chinese. UI labels are shown as they appear, with an
@@ -16,17 +15,20 @@ English gloss in parentheses on first use.
 
 ### 1.1 Host and permissions
 
-- Ubuntu 22.04 or newer, x86_64.
-- `online`: system Python 3.11-3.13. Ubuntu 22.04 ships 3.10, so install 3.11
-  first; the installer prints the `apt` command.
-- `offline-full`: no system Python install or upgrade; the bundle includes
-  Python 3.11.
-- The installer creates the `litearm` service account and adds it to
-  `dialout` (arm serial port) and `video` (cameras).
+- Ubuntu 22.04 or 24.04, x86_64, with a desktop session.
+- The package depends on `libc6 (>= 2.35)`, `gir1.2-webkit2-4.1`,
+  `iproute2`, and `udev`; `apt` installs any missing dependency. It bundles its
+  own CPython runtime, SDKs, extras, and teleoperation runtime; no system
+  Python install or upgrade is needed.
+- The app runs as your logged-in desktop user. Add that user to `dialout`
+  (arm serial port) and `video` (cameras) as needed; see the
+  [operations manual](operations.md).
 - The arm connects over USB CDC as `/dev/ttyACM*`; cameras appear under
   `/dev/video*` or `/dev/v4l/by-id/*`.
-- With a LiteGrip, configure the CAN interface as described in the gripper
-  documentation and confirm that it is UP.
+- With a LiteGrip, the package installs
+  `/lib/udev/rules.d/92-litearm-desktop-can.rules`, which brings up matching
+  composite CAN adapters at 1 Mbit/s on installation and USB insertion. Active
+  buses are left untouched. Confirm that the interface is UP.
 
 ### 1.2 Network and platform information
 
@@ -51,63 +53,52 @@ for local testing only and does not connect to the broker.
 
 ## 2. Install
 
-Extract the release package on the robot host. The package contains the Agent
-wheel, `config.example.yaml`, `scripts/install.sh`, and `deploy/`; the offline
-package also contains `wheelhouse/`. In the extracted directory:
+Download the release package on the robot host. Each release publishes
+`litearm-agent-desktop_<version>_amd64.deb`, a `.deb.sha256` sidecar, and
+`SHA256SUMS`:
 
 ```bash
-# Online: fetch the SDK and dependencies from the configured pip index
-sudo ./scripts/install.sh
-
-# Offline: wheelhouse/ must contain the SDK, inference, and vision dependencies
-sudo env PIP_NO_INDEX=1 ./scripts/install.sh --wheelhouse ./wheelhouse
+VERSION=<version>
+BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
+curl -fLO "${BASE}/litearm-agent-desktop_${VERSION}_amd64.deb"
+curl -fLO "${BASE}/SHA256SUMS"
+grep "litearm-agent-desktop_${VERSION}_amd64.deb" SHA256SUMS | sha256sum -c -
+sudo apt install ./litearm-agent-desktop_${VERSION}_amd64.deb
+litearm-agent-desktop
 ```
 
-If the wheel is not in the default location, pass its path as the first
-argument:
+You can also launch **LiteArm Agent** from the application menu.
 
-```bash
-sudo ./scripts/install.sh dist/litearm_platform_agent-0.3.3-py3-none-any.whl --wheelhouse ./wheelhouse
-```
+The package installs `/usr/lib/litearm-agent-desktop/` (the bundle),
+`/usr/bin/litearm-agent-desktop` (the launcher),
+`/usr/share/applications/litearm-agent.desktop` (the menu entry), the
+application icon, and the udev rule for CAN adapters.
 
-The installer creates the service account and `/var/lib/litearm-agent`,
-installs `/opt/litearm-agent/venv` with the SDK and the Agent wheel (including
-`inference` and `vision`; add `--core-only` for arm-only), creates
-`/etc/litearm-agent/config.yaml` only when absent, and starts
-`litearm-agent.service`.
+The desktop app uses the per-user configuration at
+`~/.config/litearm-agent/config.yaml` and ignores
+`/etc/litearm-agent/config.yaml`. The local console listens on
+`http://127.0.0.1:8770/`. **Do not** run the desktop app alongside a headless
+`litearm-agent` systemd service on the same arm or local UI port.
 
-Check the service:
+Closing the window asks for confirmation (Cancel is the default); confirming
+closes the window and stops the Agent started by that window. The console
+includes a logs drawer and diagnostics export.
 
-```bash
-sudo systemctl status litearm-agent --no-pager
-sudo journalctl -u litearm-agent -n 50 --no-pager
-```
-
-The service stays `active` when the arm is disconnected or the serial port is
-temporarily unavailable. The Agent runs `offline`, retries in the background,
-and keeps the local console available. The example configuration uses
-placeholders, so the platform connection starts only after section 4. If a
-configuration error puts the service in `failed` with
-`start request repeated too quickly`, clear the failed state as described in
-the [operations manual](operations.md).
+If the arm is disconnected or the serial port is temporarily unavailable, the
+Agent runs `offline`, retries in the background, and keeps the local console
+available. Default configuration uses placeholders, so the platform connection
+starts only after section 4.
 
 ## 3. Open the local console
 
-The console listens on loopback only. On a desktop robot host, open
-`http://127.0.0.1:8770/` directly. On a headless host, use an SSH tunnel from
-the operator computer:
-
-```bash
-ssh -L 8770:127.0.0.1:8770 <user>@<robot-host>
-```
-
-Keep the session open, then open `http://127.0.0.1:8770/`. The page loads the
-access token from the running service; the token changes after an Agent
-restart, so reopen the page.
+The desktop window hosts the local console, which listens on loopback only. On
+the robot host, you can also open `http://127.0.0.1:8770/` in a browser. The
+page loads the access token from the running Agent; the token changes after an
+Agent restart, so reopen the page.
 
 **Do not** use a reverse proxy, forward the port to `0.0.0.0`, or change
 `ui.host` to a routable address. The console can send enable, zero-gravity,
-and software E-stop commands; access it only through SSH.
+and software E-stop commands.
 
 ## 4. First-run setup
 
@@ -127,11 +118,10 @@ Click **配置** (Configuration) to edit. After each group, click **保存**
 - **相机已生效；其他配置重启后生效** (Camera applied; other changes take
   effect after restart).
 
-Restart when required:
-
-```bash
-sudo systemctl restart litearm-agent
-```
+Restart when required by clicking **立即重启** (Restart now) at the bottom of
+the Configuration view. The console replaces the desktop process with the same
+launch arguments and reloads the saved configuration. You can also close the
+window and start **LiteArm Agent** again.
 
 ### 4.1 Device binding
 
@@ -158,9 +148,8 @@ displaced.
 In **配置 → 平台 MQTT → 平台连接** (Configuration → Platform MQTT → Platform
 connection), select **MQTT（连接平台）** (MQTT, connect to the platform) for
 production, or **本地测试（stdio）** (Local test, stdio) for local testing.
-stdio does not connect to the broker and is not for the systemd service: the
-service's stdin is `/dev/null`, so it reads EOF and exits immediately. Save
-and restart after switching.
+stdio does not connect to the broker and is for local tests only. Save and
+restart after switching.
 
 ### 4.3 Arm
 
@@ -181,8 +170,8 @@ table shows **位置 (q)** (Position) and **速度 (dq)** (Velocity). The **错�
 (Error) field shows readable faults; **零重力** (Zero-gravity) shows
 **未激活** (Not activated) when inactive.
 
-Only one process can open the serial port. Stop the service before running
-`status`, `doctor`, or `zero-g`; stop any older client or LiteArm Studio.
+Only one process can open the serial port. Close the desktop app before
+running other clients or tools, and stop any older client or LiteArm Studio.
 
 ### 4.4 Cameras
 
@@ -198,7 +187,9 @@ In **配置 → 相机与预览** (Configuration → Cameras and preview):
    `vision.fourcc: MJPG` unless the camera requires another format.
 4. For preview, set **预览主机** (Preview host), **预览端口** (Preview port,
    default `8765`), **预览 URL** (Preview URL), and **允许的来源** (Allowed
-   origins, exact `scheme://host[:port]`). If the platform page is HTTPS, set
+   origins, exact `scheme://host[:port]`). Automatic preview tries ports 8765
+   through 8769 in order when the port is in use; setting `preview_port` or
+   `preview_url` disables this fallback. If the platform page is HTTPS, set
    both preview TLS files and use an HTTPS preview URL.
 
 Save. Cameras and preview switch immediately while inference is **空闲**
@@ -232,10 +223,12 @@ acceptance; edit **高级绑定** (Advanced binding) when training differs.
 Actions satisfy `execution steps / frame rate < max action age`; otherwise
 the save is rejected.
 
-If the model service requires a Bearer Token, put it in the service process
-environment under the variable named by `inference.auth_token_env` (default
-`LITEARM_MODEL_API_KEY`). Do not write it into YAML or paste it into the page or
-logs. See the [operations manual](operations.md) for systemd setup.
+If the model service requires a Bearer Token, put it in the desktop app's
+process environment under the variable named by `inference.auth_token_env`
+(default `LITEARM_MODEL_API_KEY`). Start the app from a terminal with the
+variable set, or set it in the desktop session environment before opening
+**LiteArm Agent**. Do not write it into YAML or paste it into the page or
+logs. See the [operations manual](operations.md) for details.
 
 Save and restart. The **推理** (Inference) badge shows **未配置** (Not
 configured), **离线** (Offline), **空闲** (Idle), **已准备** (Prepared),
@@ -283,9 +276,7 @@ configured), **离线** (Offline), **空闲** (Idle), **已准备** (Prepared),
 
 ## 6. Next steps
 
-- Service, logs, backup, upgrade, uninstall, permissions, and network:
-  [operations manual](operations.md).
+- Desktop app layout, logs, backup, upgrade, uninstall, permissions, and
+  network: [operations manual](operations.md).
 - MQTT, serial, camera, zero-gravity, inference, and local console failures:
   [troubleshooting](troubleshooting.md).
-- Installer parameters and deployment layout:
-  [deployment guide](../deploy/README.md).

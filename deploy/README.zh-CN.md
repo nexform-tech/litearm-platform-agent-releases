@@ -1,107 +1,96 @@
 [English](README.md) | 简体中文
 
-# LiteArm Platform Agent：机器人主机部署
+# LiteArm Platform Agent：桌面安装包部署
 
-本指南介绍如何在 Ubuntu 22.04 及以上的 x86_64 机器人主机上安装无头 Agent，
-并注册为 systemd 服务。Agent 通过 USB CDC 独占机械臂，使用 MQTT 接入 LiteArm
-平台，并可选提供仅监听回环地址的本地控制台和相机预览。首次设置见
+本指南介绍如何在带桌面会话的 Ubuntu 22.04/24.04 x86_64 机器人主机上安装
+LiteArm Agent 桌面安装包（`litearm-agent-desktop_<版本>_amd64.deb`）。Agent
+通过 USB CDC 独占机械臂，使用 MQTT 接入 LiteArm 平台，并通过桌面窗口提供仅监听
+回环地址的本地控制台和可选的相机预览。首次设置见
 [快速开始](../docs/quick-start.zh-CN.md)。
 
-## 选择安装路径
+桌面安装包取代原来的 `online` 和 `offline-full` tar.gz 安装包。无头 systemd
+服务的安装脚本不在客户安装包内。
 
-| 主机条件 | 安装包 |
-| --- | --- |
-| 已安装 Python 3.11–3.13，并且主机可以访问配置的 Python 包索引 | `online` |
-| 没有 Python 3.11–3.13，或主机无法访问包索引，或现场不能联网 | `offline-full` |
+## 前置条件
 
-`offline-full` 自带 Python 3.11 和全部依赖。
+- Ubuntu 22.04/24.04 x86_64，带桌面会话。
+- 机器人主机上的 root 或 `sudo` 权限，用于安装安装包。
+- 安装包依赖：`libc6 (>= 2.35)`、`gir1.2-webkit2-4.1`（系统 WebKitGTK）、
+  `iproute2` 和 `udev`。缺失时 `apt` 会自动安装。
+- 安装包自带 CPython 运行时、LiteArm SDK、`inference`、`vision`、`record`、
+  `teleop` 扩展和遥操作运行时，不需要系统 Python。
+- 机械臂通过 USB CDC 连接；使用预览时相机位于 `/dev/v4l/by-id/`。
+- 使用 LiteGrip 时需要 CAN 接口；安装包的 udev 规则会把匹配的复合 CAN 适配器
+  设置为 1 Mbit/s。
+- 主机能访问 MQTT Broker 和 LiteArm 平台。
+
+## 安装
+
+把 `VERSION` 设为 Release 页面显示的版本，下载安装包和校验文件，校验后安装：
+
+```bash
+VERSION=<版本>
+BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
+curl -fLO "${BASE}/litearm-agent-desktop_${VERSION}_amd64.deb"
+curl -fLO "${BASE}/SHA256SUMS"
+grep "litearm-agent-desktop_${VERSION}_amd64.deb" SHA256SUMS | sha256sum -c -
+sudo apt install ./litearm-agent-desktop_${VERSION}_amd64.deb
+litearm-agent-desktop
+```
+
+Release 还提供
+`litearm-agent-desktop_<版本>_amd64.deb.sha256` 校验文件，用于单独校验安装包：
+
+```bash
+sha256sum -c litearm-agent-desktop_${VERSION}_amd64.deb.sha256
+```
+
+可以在终端运行 `litearm-agent-desktop` 启动，也可以从应用菜单的
+**LiteArm Agent** 入口启动。启动器会转发 `--fake`、`--mqtt-paused` 等参数。
 
 ## 安装布局
 
 | 路径 | 用途 |
 | --- | --- |
-| `/opt/litearm-agent` | 安装前缀；虚拟环境位于 `venv/`。 |
-| `/opt/litearm-agent/venv/bin/litearm-agent` | 服务入口。 |
-| `/etc/litearm-agent/config.yaml` | 配置文件，权限 `0600`。 |
-| `/var/lib/litearm-agent` | 服务账号的主目录和可写状态目录。 |
-| `/etc/systemd/system/litearm-agent.service` | 安装后的 unit。 |
-| `journalctl -u litearm-agent` | 主要日志流。 |
+| `/usr/lib/litearm-agent-desktop/` | 应用运行包，包含自带的 CPython 运行时、SDK 和扩展。 |
+| `/usr/lib/litearm-agent-desktop/litearm-agent-desktop` | 冻结的启动器，执行 `litearm-agent run --desktop`。 |
+| `/usr/bin/litearm-agent-desktop` | `PATH` 上的启动器封装。 |
+| `/usr/share/applications/litearm-agent.desktop` | 桌面入口（`Name=LiteArm Agent`）。 |
+| `/usr/share/icons/hicolor/256x256/apps/litearm-agent.png` | 应用图标。 |
+| `/lib/udev/rules.d/92-litearm-desktop-can.rules` | CAN 适配器 udev 规则，卸载时移除。 |
+| `~/.config/litearm-agent/config.yaml` | 按用户保存的配置，权限 `0600`。 |
+| `~/.local/state/litearm-agent` | 默认的按用户状态目录（`agent.state_dir`）。 |
 
-## 前置条件
+## 首次运行与启动
 
-- Ubuntu 22.04/24.04 x86_64，使用 systemd。
-- 机器人主机上的 root 或 `sudo` 权限。
-- `online`：Python 3.11–3.13，以及访问配置的包索引。
-- `offline-full`：不需要系统 Python 和网络；包内自带 Python 3.11。
-- 机械臂通过 USB CDC 连接；使用预览时相机位于 `/dev/v4l/by-id/`。
-- 机器人主机能访问 MQTT Broker。
+1. 从应用菜单启动 **LiteArm Agent**，或运行 `litearm-agent-desktop`。
+2. 桌面窗口内托管本地控制台 `http://127.0.0.1:8770/`；应用运行时也可以在本地
+   浏览器打开同一地址。控制台只监听回环地址。
+3. 按[快速开始](../docs/quick-start.zh-CN.md)完成首次设置清单：设备绑定、
+   平台 MQTT、机械臂串口、相机和平台推理。
+4. 逐组保存。页面提示需要重启时，使用控制台的重启操作；它会释放设备，用相同
+   启动参数替换桌面进程，并重新加载已保存的配置。
 
-典型的安装包：
+关闭窗口时会弹出确认（默认取消）。确认后关闭窗口，并停止由该窗口启动的 Agent。
 
-```text
-litearm-platform-agent-<version>/
-├── dist/litearm_platform_agent-<version>-py3-none-any.whl
-├── wheelhouse/                    # 离线安装
-├── runtime/python/                # 仅 offline-full；自带 Python 3.11
-├── config.example.yaml
-├── deploy/litearm-agent.service
-├── deploy/README.md
-├── deploy/README.zh-CN.md
-└── scripts/install.sh, scripts/uninstall.sh
-```
-
-## 安装
-
-```bash
-# 在线包
-sudo ./scripts/install.sh
-
-# 离线完整包
-sudo env PIP_NO_INDEX=1 ./scripts/install.sh --wheelhouse ./wheelhouse
-```
-
-wheel 默认取 `dist/`、安装包根目录或脚本旁边最新的
-`litearm_platform_agent-*.whl`。安装包中有多个 wheel 时，把要安装的 wheel
-作为第一个参数传入。SDK wheelhouse 会从 `scripts/wheelhouse`、安装包的
-`wheelhouse/`、`$LITEARM_WHEELHOUSE` 或 wheel 所在目录自动发现。
-
-选项：
-
-| 选项 | 默认值 | 说明 |
-| --- | --- | --- |
-| `WHEEL` | 最新的 Agent wheel | 要安装的 wheel |
-| `--prefix DIR` | `/opt/litearm-agent` | 应用和虚拟环境目录 |
-| `--config FILE` | `/etc/litearm-agent/config.yaml` | 配置文件 |
-| `--user NAME` | `litearm` | 系统服务账号 |
-| `--wheelhouse DIR` | 自动发现 | 传给 pip 的额外 wheel（`--find-links`） |
-| `--core-only` | 关闭 | 跳过 `inference` 和 `vision` extras |
-
-安装脚本会：
-
-1. 创建服务用户和组（默认 `litearm`，主目录 `/var/lib/litearm-agent`），
-   并加入 `dialout` 和 `video` 组；
-2. 在 `/opt/litearm-agent/venv` 安装 SDK、Agent wheel 和 `inference`、
-   `vision` extras（`--core-only` 时除外）；
-3. 仅在 `/etc/litearm-agent/config.yaml` 不存在时从 `config.example.yaml`
-   生成配置，然后设置所有者 `litearm:litearm`、权限 `0600`；
-4. 安装、启用并启动 `litearm-agent.service`。
-
-使用示例配置时，服务保持 `active`，机械臂未连接时报告 `offline`，在后台
-重试，并保持本地控制台可用。按[快速开始](../docs/quick-start.zh-CN.md)完成
-首次设置，然后重启服务。
-
-### 离线安装
-
-`wheelhouse/` 必须包含两个 SDK wheel 和 `inference`/`vision` 的全部依赖
-wheel。设置 `PIP_NO_INDEX=1` 时，缺少 wheel 会让安装失败，不会留下缺依赖的
-环境。安装包包含 `runtime/python/` 时，安装脚本会把它复制到
-`/opt/litearm-agent/python`，并用它创建虚拟环境。
+不要在同一机械臂或本地 UI 端口上同时运行桌面应用和无头 systemd 服务；串口和
+本地控制台只能由一个进程占用。
 
 ## 配置
 
+桌面模式按用户将配置保存在 `~/.config/litearm-agent/config.yaml`，并忽略
+`/etc/litearm-agent/config.yaml`。配置按以下顺序解析：
+
+1. 显式 `--config`；
+2. `$LITEARM_AGENT_CONFIG`（指定的文件不存在会报错）；
+3. 存在时使用 `~/.config/litearm-agent/config.yaml`；
+4. 内置默认值，保存时写入 `~/.config/litearm-agent/config.yaml`。
+
+从桌面控制台保存配置时，只会写入用户文件（或显式/环境变量指定的路径），不会
+写入系统服务文件。配置文件保持 `0600` 权限；它可能包含 MQTT 凭据：
+
 ```bash
-sudoedit /etc/litearm-agent/config.yaml
-sudo systemctl restart litearm-agent
+chmod 600 ~/.config/litearm-agent/config.yaml
 ```
 
 最低字段：
@@ -125,56 +114,74 @@ agent:
 ```
 
 `device_name` 是平台显示名；`mqtt.robot_id` 是平台设备 ID。同一个
-`client_id` 只能有一个 MQTT 客户端。
+`client_id` 只能有一个 MQTT 客户端。全部支持的字段（包括相机、预览、机械臂和
+推理设置）见 [`config.example.yaml`](../config.example.yaml)。
 
-在不接触硬件的情况下校验配置：
-
-```bash
-sudo -u litearm /opt/litearm-agent/venv/bin/litearm-agent \
-  config show --config /etc/litearm-agent/config.yaml
-```
-
-`config show` 会对凭据脱敏。`doctor`、`status` 和 `zero-g` 会打开串口，先
-停止服务：
-
-```bash
-sudo systemctl stop litearm-agent
-sudo -u litearm /opt/litearm-agent/venv/bin/litearm-agent \
-  doctor --json --config /etc/litearm-agent/config.yaml
-sudo systemctl start litearm-agent
-```
+在控制台中的配置修改会立即保存；页面提示需要重启时，使用控制台的重启操作。
+也可以退出客户端，编辑 `~/.config/litearm-agent/config.yaml` 后重新启动。
 
 本地控制台、相机预览、权限、日志和推理令牌见
 [运维手册](../docs/operations.zh-CN.md)。
 
+## CAN 与 udev
+
+`.deb` 安装 `/lib/udev/rules.d/92-litearm-desktop-can.rules`。规则会在安装时
+和插入 USB 时检查已连接的 STM32 CDC + SocketCAN 复合适配器：
+
+- 匹配的 DOWN 总线会以 1 Mbit/s 启用；
+- 已处于活动状态的总线保持不变；
+- 卸载安装包时移除规则，并保持当前总线状态不变。
+
+启用 LiteGrip 前确认接口处于 UP 状态：
+
+```bash
+ip link show
+```
+
+如有需要，重新加载规则并重新插入适配器：
+
+```bash
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
+
 ## 升级与卸载
 
-用新安装包重新运行安装脚本；已有配置永远不会被覆盖。只更新 Agent 本身时：
+升级前先退出客户端。下载新版本安装包和校验文件，校验后覆盖安装：
 
 ```bash
-sudo ./scripts/install.sh --app-only dist/litearm_platform_agent-<version>-py3-none-any.whl
+VERSION=<新版本>
+BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
+curl -fLO "${BASE}/litearm-agent-desktop_${VERSION}_amd64.deb"
+curl -fLO "${BASE}/SHA256SUMS"
+grep "litearm-agent-desktop_${VERSION}_amd64.deb" SHA256SUMS | sha256sum -c -
+sudo apt install ./litearm-agent-desktop_${VERSION}_amd64.deb
 ```
 
-回滚时使用上一个 wheel。卸载服务和运行时：
+升级会保留按用户保存的配置。卸载应用：
 
 ```bash
-sudo ./scripts/uninstall.sh
+sudo apt remove litearm-agent-desktop
 ```
 
-`--purge` 还会删除配置和状态。详见[运维手册](../docs/operations.zh-CN.md)。
+卸载会移除 udev 规则，并保持当前 CAN 总线状态不变。备份说明见
+[运维手册](../docs/operations.zh-CN.md)。
 
-## Ubuntu 上的 Python 3.11
+## 运维
 
-`offline-full` 自带 Python 3.11。`online` 安装包：
-
-- Ubuntu 22.04：从 deadsnakes 安装 `python3.11` 和 `python3.11-venv`。
-- Ubuntu 24.04：安装 `python3.12-venv`。
-
-安装脚本优先使用 3.11，然后 3.12/3.13，最后 `python3`。
+- **本地控制台**：`http://127.0.0.1:8770/`，仅监听回环地址。不要暴露 8770。
+- **预览端口**：地址冲突时自动预览按顺序尝试 `8765` 到 `8769` 端口。设置
+  `preview_port` 或 `preview_url` 会关闭该回退。
+- **重启**：控制台重启会用相同启动参数替换桌面进程，并重新加载已保存的配置。
+- **关闭行为**：关闭窗口时会弹出确认（默认取消），确认后停止由该窗口启动的
+  Agent。
+- **诊断**：在终端运行 `litearm-agent-desktop` 查看启动和运行输出。
+- **与无头服务共存**：不要在同一机械臂或本地 UI 端口上同时运行桌面应用和无头
+  systemd 服务。
 
 ## 安全
 
-- `/etc/litearm-agent/config.yaml` 保持 `0600`；它包含 MQTT 凭据。
+- `~/.config/litearm-agent/config.yaml` 保持 `0600`；它包含 MQTT 凭据。
 - 本地控制台只监听回环地址，不要暴露 8770。
 - 预览服务器在局域网可达；用防火墙限制在操作员网段，并优先使用 HTTPS。
 - 本系统没有物理急停。软件急停只停止运动，不切断电源。
@@ -184,17 +191,16 @@ sudo ./scripts/uninstall.sh
 
 | 现象 | 检查 |
 | --- | --- |
-| 服务 `failed` 或反复重启 | `systemctl status litearm-agent`；`journalctl -u litearm-agent -n 100`；`config show` |
-| `start request repeated too quickly` | 修复原因，然后 `sudo systemctl reset-failed litearm-agent` 并重新启动 |
-| 串口权限被拒绝 | `id litearm`、`ls -l /dev/ttyACM*`、`dialout` 组，然后重启 |
+| 应用无法启动或窗口空白 | 在终端运行 `litearm-agent-desktop`；确认 Ubuntu 22.04+ x86_64、`gir1.2-webkit2-4.1` 和桌面会话 |
+| 串口权限被拒绝 | `id`、`ls -l /dev/ttyACM*`、是否在 `dialout` 组；修改组后重新登录 |
+| LiteGrip CAN 接口处于 DOWN | `ip link show`；检查 `/lib/udev/rules.d/92-litearm-desktop-can.rules`，重新加载 udev 并重新插入适配器 |
 | MQTT 无法连接 | Broker 主机/端口/防火墙、`tls` 和 `tls_ca_file`、客户端 ID 冲突 |
-| `No module named litearm` | 在线安装无法访问索引，或 wheelhouse 缺少 SDK；在有索引访问或完整 `--wheelhouse` 的情况下重新安装 |
-| 远程推理或预览不可用 | 以 `--core-only` 安装，或 extras 安装失败；不带 `--core-only` 重新安装 |
-| 升级后配置丢失 | 安装脚本从不覆盖配置；与 `config.example.yaml` 对比并运行 `config show` |
+| 本地控制台无法打开 | 其他 Agent 或无头服务占用了 8770 端口；检查桌面进程是否在运行 |
+| 预览端口冲突 | 未设置 `preview_port` 或 `preview_url` 时，自动预览会回退到 8765–8769 |
+| 远程推理或预览不可用 | 确认已安装的安装包和配置；检查控制台徽标和日志 |
+| 配置未生效 | 桌面应用读取 `~/.config/litearm-agent/config.yaml`，忽略 `/etc/litearm-agent/config.yaml` |
+| 升级后配置丢失 | `apt install` 会保留用户配置；与 `config.example.yaml` 对比 |
 
-出现权限或 Broker 问题时，修复原因后重启：
-
-```bash
-sudo systemctl restart litearm-agent
-sudo journalctl -u litearm-agent -f
-```
+出现权限或 Broker 问题时，修复原因后在控制台重启应用，或退出后重新运行
+`litearm-agent-desktop`。按现象逐项检查见
+[故障排查手册](../docs/troubleshooting.zh-CN.md)。

@@ -1,10 +1,10 @@
 English | [简体中文](README.zh-CN.md)
 
-LiteArm Platform Agent is a headless, control-only agent that connects a LiteArm
-arm and an optional LiteGrip to the LiteArm platform. It owns the arm over USB CDC,
-speaks the platform MQTT protocol, runs the remote-inference lifecycle, applies
-local safety checks, and serves a loopback-only local console plus optional
-camera preview.
+LiteArm Platform Agent is a Linux desktop application that connects a LiteArm
+arm and an optional LiteGrip to the LiteArm platform. It owns the arm over USB
+CDC, speaks the platform MQTT protocol, runs the remote-inference lifecycle,
+applies local safety checks, and serves a loopback-only local console plus
+optional camera preview.
 
 # LiteArm Platform Agent
 
@@ -18,108 +18,108 @@ Packages are published on the
 [Releases page](https://github.com/nexform-tech/litearm-platform-agent-releases/releases).
 Each release provides:
 
-| Asset | Wheelhouse | Install requires | Use when |
-| --- | --- | --- | --- |
-| `litearm-platform-agent-<version>-online.tar.gz` | None | System Python 3.11-3.13 and network access to the configured Python package index (PyPI by default) | The host has Python 3.11-3.13 and can reach the package index. |
-| `litearm-platform-agent-<version>-linux-x86_64-py311-offline-full.tar.gz` | Full (`inference` + `vision`) | No network and no system Python; the bundle includes Python 3.11 | The host lacks Python 3.11-3.13, the package index is unreachable, or the site has no network. |
-| `SHA256SUMS` | — | — | Verifies every asset in the release. |
+| Asset | Use |
+| --- | --- |
+| `litearm-agent-desktop_<version>_amd64.deb` | LiteArm Agent desktop package for Ubuntu x86_64. |
+| `litearm-agent-desktop_<version>_amd64.deb.sha256` | SHA-256 checksum for the `.deb` file. |
+| `SHA256SUMS` | Checksums for every asset in the release. |
 
-The offline wheelhouse is built for one Python version. The portable
-`offline-full` bundle includes its own CPython 3.11 runtime, so Ubuntu 22.04
-hosts do not need a newer system Python. `offline-core` (arm only) and
-`offline-inference` (no cameras) can be built on request with
-`scripts/build_wheelhouse.sh` in the bundle.
+The desktop package replaces the former `online` and `offline-full` tar.gz
+bundles; those bundles are no longer published. The headless systemd service
+install scripts are not part of the customer package.
 
 ## Requirements
 
-- Ubuntu 22.04/24.04 x86_64 with systemd.
-- `online`: Python 3.11-3.13 on the host.
-- `offline-full`: no system Python required; the bundle ships Python 3.11.
+- Ubuntu 22.04/24.04 x86_64 with a desktop session.
+- Package dependencies: `libc6 (>= 2.35)`, `gir1.2-webkit2-4.1` (system
+  WebKitGTK), `iproute2`, and `udev`.
+- The package includes its own CPython runtime, the LiteArm SDKs, the
+  `inference`, `vision`, `record`, and `teleop` extras, and the teleop runtime.
+  No system Python is required.
 - The arm over USB CDC, cameras under `/dev/v4l/by-id/`, and a LiteGrip CAN
-  interface when a gripper is fitted.
+  interface when a gripper is fitted. The installed udev rule brings up
+  matching composite CAN adapters at 1 Mbit/s on install and on USB insertion.
 - Network reachability to the MQTT broker and the LiteArm platform.
 
 ## Install
 
-Set `VERSION` to the release version, then download both the variant and the
-checksums:
+Set `VERSION` to the release version, then download the package and checksums,
+verify, and install:
 
 ```bash
-VERSION=0.3.3
+VERSION=<version>
 BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
-curl -fLO "${BASE}/litearm-platform-agent-${VERSION}-online.tar.gz"
+curl -fLO "${BASE}/litearm-agent-desktop_${VERSION}_amd64.deb"
 curl -fLO "${BASE}/SHA256SUMS"
-grep "litearm-platform-agent-${VERSION}-online.tar.gz" SHA256SUMS | sha256sum -c -
+grep "litearm-agent-desktop_${VERSION}_amd64.deb" SHA256SUMS | sha256sum -c -
+sudo apt install ./litearm-agent-desktop_${VERSION}_amd64.deb
+litearm-agent-desktop
 ```
 
-For the isolated site, replace `online` with
-`linux-x86_64-py311-offline-full` in the download and checksum commands.
+You can also launch **LiteArm Agent** from the application menu.
 
-Extract and install:
+The package installs:
 
-```bash
-tar -xzf "litearm-platform-agent-${VERSION}-<variant>.tar.gz"
-cd "litearm-platform-agent-${VERSION}-<variant>"
-
-# online
-sudo ./scripts/install.sh
-
-# offline-full
-sudo env PIP_NO_INDEX=1 ./scripts/install.sh --wheelhouse ./wheelhouse
-```
-
-The installer creates the `litearm` service account, installs the virtualenv
-under `/opt/litearm-agent`, creates `/etc/litearm-agent/config.yaml` only when
-it is absent, installs the systemd unit, and starts the service. Re-running the
-installer is the supported upgrade path.
+- `/usr/lib/litearm-agent-desktop/`: application bundle.
+- `/usr/bin/litearm-agent-desktop`: launcher.
+- `/usr/share/applications/litearm-agent.desktop`: desktop entry.
+- `/usr/share/icons/hicolor/256x256/apps/litearm-agent.png`: application icon.
+- `/lib/udev/rules.d/92-litearm-desktop-can.rules`: CAN adapter rule, removed on
+  uninstall.
 
 ## First run
 
-Open `http://127.0.0.1:8770/` on the robot host and complete the first-run
-checklist: device binding, platform MQTT, arm serial port, cameras, and
-platform inference. Save, then restart the service:
+Use the desktop window or open `http://127.0.0.1:8770/` in a local browser.
+Complete the first-run checklist: device binding, platform MQTT, arm serial
+port, cameras, and platform inference.
 
-```bash
-sudo systemctl restart litearm-agent
-```
+Desktop mode stores its configuration per user in
+`~/.config/litearm-agent/config.yaml` and ignores
+`/etc/litearm-agent/config.yaml`. Keep the file at mode `0600`; it can contain
+MQTT credentials. After saving changes that require a restart, use the
+console's restart action, which replaces the process and reloads the saved
+configuration.
+
+Closing the window asks for confirmation (Cancel is the default) and stops the
+Agent started by that window. Do not run the desktop app alongside a headless
+systemd service on the same arm or local UI port.
 
 ## Verify
 
-```bash
-sudo systemctl status litearm-agent --no-pager
-sudo journalctl -u litearm-agent -n 50 --no-pager
-```
-
-`doctor`, `status`, and `zero-g` open the serial port and need exclusive access.
-Stop the service before running them:
-
-```bash
-sudo systemctl stop litearm-agent
-sudo -u litearm /opt/litearm-agent/venv/bin/litearm-agent \
-  doctor --config /etc/litearm-agent/config.yaml
-sudo systemctl start litearm-agent
-```
+- Confirm the package is installed: `dpkg -s litearm-agent-desktop`.
+- Launch `litearm-agent-desktop` from a terminal to see startup diagnostics; the
+  local console should be reachable at `http://127.0.0.1:8770/`.
+- On the console, check the **MQTT**, **推理** (Inference), and **机械臂** (Arm)
+  badges and the first-run checklist.
+- With a LiteGrip, confirm the CAN interface is UP (`ip link show`).
 
 ## Upgrade and uninstall
 
-Install a newer bundle with the same `scripts/install.sh` command. For an
-agent-only update, keep the existing runtime and replace only the wheel:
+Quit the client before upgrading. Download the new package and checksums,
+verify, then install over the existing version:
 
 ```bash
-sudo ./scripts/install.sh --app-only dist/litearm_platform_agent-<version>-py3-none-any.whl
+VERSION=<new-version>
+BASE="https://github.com/nexform-tech/litearm-platform-agent-releases/releases/download/v${VERSION}"
+curl -fLO "${BASE}/litearm-agent-desktop_${VERSION}_amd64.deb"
+curl -fLO "${BASE}/SHA256SUMS"
+grep "litearm-agent-desktop_${VERSION}_amd64.deb" SHA256SUMS | sha256sum -c -
+sudo apt install ./litearm-agent-desktop_${VERSION}_amd64.deb
 ```
 
-Roll back with the previous wheel. To remove the service and runtime:
+Upgrading keeps the per-user configuration. To remove the application:
 
 ```bash
-sudo ./scripts/uninstall.sh
+sudo apt remove litearm-agent-desktop
 ```
+
+Removing the package removes the udev rule and leaves the current CAN bus state
+intact.
 
 ## Documentation
 
-Every package contains its own customer README, deployment guide, and
-quick-start, operations, and troubleshooting manuals in English and Chinese.
-The same documents are mirrored in this repository:
+The customer documentation is maintained in this repository in English and
+Chinese:
 
 - [Documentation index](docs/index.md)
 - [Setup](docs/setup.md)
