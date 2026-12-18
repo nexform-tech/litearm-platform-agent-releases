@@ -189,7 +189,8 @@ Agent**。
 `gripper.pos`（毫米），并填写固件默认限位和时序预设。它会把每个已配置相机
 映射为 `observation.images.<相机>`；多相机模型需要在 `inference.cameras` 中
 包含其全部相机，已配置相机未绑定时控制台会给出提示。这些是默认值，不是对
-具体模型的验收；训练配置不同时修改 **高级绑定**。动作需满足
+具体模型的验收；训练配置不同时在 `config.yaml` 中修改 `inference.action_keys` /
+`action_limits` / `cameras` / `state`。动作需满足
 `执行步数 / 帧率 < 动作最大时效`，否则保存会被拒绝。
 
 模型服务要求 Bearer Token 时，把令牌放在桌面应用的进程环境中，变量名由

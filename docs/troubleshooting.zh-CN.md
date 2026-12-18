@@ -120,8 +120,8 @@ MQTT 已连接但平台显示离线时，`status.teleop.online` 取决于机械�
 | **未配置** | `inference.serve_url` 为空；填写后保存并重启。命令返回 `501`。 |
 | **离线** | 已配置但机械臂离线；先修好机械臂链路。`online` 只表示已配置；`state` 和 `armStatus` 反映可用性。 |
 | `400 deployment URL does not match` | 平台 URL 与 `inference.serve_url` 不一致；scheme、主机、路径和端口必须一致。 |
-| `502 model service preparation failed` | 检查网络、模型服务健康、Bearer Token 和输入绑定；查看 `lastError`（包含模型服务的错误响应内容）。 |
-| 模型服务报缺少 `observation.images.<相机>` 键 | 模型训练时使用的相机未在 `inference.cameras` 中发送。按训练时的键绑定全部相机，例如 `observation.images.front: front` 与 `observation.images.wrist: wrist`；或点击 **填充 LiteArm 绑定** 按当前已配置相机重新生成。已配置相机未绑定时控制台会给出提示。 |
+| `502 model service preparation failed` | 检查网络、模型服务健康、Bearer Token 和输入绑定；查看 `lastError`（包含模型服务的错误详情，如缺失的观测键；凭据和带签名的 URL 查询参数会被脱敏）。 |
+| 模型服务报缺少 `observation.images.<相机>` 键 | 模型训练时使用的相机未在 `inference.cameras` 中发送。按训练时的键绑定全部相机，例如 `observation.images.front: front` 与 `observation.images.wrist: wrist`；或点击 **填充 LiteArm 绑定** 按当前已配置相机重新生成。已配置相机未绑定时控制台会给出提示。`lastError` 会显示服务返回的缺失键信息（凭据和带签名的 URL 会被脱敏）。 |
 | 请求超时 | `request_timeout_s` 不足以覆盖冷启动。`prepare` 会做只读预检，通常会预热模型。 |
 | 动作过期 / `Observation expired` | 从观测到执行超过 `max_action_age_s`。保持 `执行步数 / 帧率 < 动作最大时效`；先降低执行步数或提高帧率，再考虑调大时效。 |
 | 已暂停/错误 | 排除原因后执行 `inference.exit`，再 `inference.prepare`，再 `inference.start`。MQTT 重连不会恢复运动。 |

@@ -221,8 +221,9 @@ decision.
 fills the firmware default limits and timing preset. It maps every configured
 camera as `observation.images.<camera>`; a multi-camera model needs all of its
 cameras in `inference.cameras`, and the console warns when a configured camera
-is not bound. These are defaults, not model acceptance; edit **高级绑定**
-(Advanced binding) when training differs. Actions satisfy
+is not bound. These are defaults, not model acceptance; verify the action
+order, units and limits in `inference.action_keys` / `action_limits` /
+`cameras` / `state` in `config.yaml` when training differs. Actions satisfy
 `execution steps / frame rate < max action age`; otherwise the save is
 rejected.
 
